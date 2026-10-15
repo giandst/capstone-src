@@ -2009,13 +2009,13 @@ table.morph td.void{ background: var(--sheet-3); }
 </div><!-- /wrap -->
 
 <script>
-(function () {
+(() => {
   "use strict";
 
   // Isolate the student's entries.
   var btn = document.getElementById("focusBtn");
   if (btn) {
-    btn.addEventListener("click", function () {
+    btn.addEventListener("click", () => {
       var on = btn.getAttribute("aria-pressed") === "true";
       btn.setAttribute("aria-pressed", on ? "false" : "true");
       document.body.classList.toggle("focus-student", !on);
