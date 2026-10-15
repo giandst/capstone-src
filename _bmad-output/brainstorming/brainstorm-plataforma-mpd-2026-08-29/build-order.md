@@ -20,10 +20,10 @@ Week numbers are relative (W1 = first week of build), assuming a ~16-week semest
 
 ## Phase 0 — Pre-commitments (W1, half a day, before anything else)
 
-- [ ] Write down the cut line above as a signed-and-dated file in the repo. It is also the thesis section `delimitación del alcance`.
-- [ ] Write the WON'T list as the seed of `trabajo futuro`: canal de denuncias, real ERP integration, multi-source enrichment, monitoreo continuo, blocking enforcement, ML prioritization, multi-tenant. Add "she uploads documents / la política that defines the control" as item #1 — the natural next increment.
-- [ ] Set the **D2 cutoff date** now (see Phase 6) and record it in the same file.
-- [ ] Set the deploy-early date and the video-backup date (see Phase 8) in the same file.
+- [x] Write down the cut line above as a signed-and-dated file in the repo. It is also the thesis section `delimitación del alcance`.
+- [x] Write the WON'T list as the seed of `trabajo futuro`: canal de denuncias, real ERP integration, multi-source enrichment, monitoreo continuo, blocking enforcement, ML prioritization, multi-tenant. Add "she uploads documents / la política that defines the control" as item #1 — the natural next increment.
+- [x] Set the **D2 cutoff date** now (see Phase 6) and record it in the same file.
+- [x] Set the deploy-early date and the video-backup date (see Phase 8) in the same file.
 
 ---
 
@@ -35,11 +35,11 @@ Apply the derivation chain to each delito in scope:
 
 `delito (ley) -> conducta típica -> rastro que deja -> dato observable -> señal -> control`
 
-- [ ] Derive **corrupción entre particulares** through the full chain. Output: named conductas típicas, the rastro each leaves, the observable data field that would carry it, the señal that reads that field, the control that composes the señales.
-- [ ] Derive **lavado de activos** through the full chain. Confirm it produces a different evento type (pago / transferencia rather than compra) over the same machinery.
+- [x] Derive **corrupción entre particulares** through the full chain. Output: named conductas típicas, the rastro each leaves, the observable data field that would carry it, the señal that reads that field, the control that composes the señales.
+- [x] Derive **lavado de activos** through the full chain. Confirm it produces a different evento type (pago / transferencia rather than compra) over the same machinery.
 - [ ] Optional third delito only if the first two are done and the week is not spent.
-- [ ] Record which señales came out **intrínsecas** (shape of the transaction — needs only internal data: fraccionamiento, solicitante approves their own compra, anomalous timing, price far off market) and which came out **relacionales** (who the counterparty is: proveedor recently constituted, apellido shared with the solicitante, PEP, causas judiciales).
-- [ ] Note explicitly that fraccionamiento fires for both delitos — this is the evidence that señales are reusable and that the three-layer model (Eventos -> Señales -> Controles) is correct.
+- [x] Record which señales came out **intrínsecas** (shape of the transaction — needs only internal data: fraccionamiento, solicitante approves their own compra, anomalous timing, price far off market) and which came out **relacionales** (who the counterparty is: proveedor recently constituted, apellido shared with the solicitante, PEP, causas judiciales).
+- [x] Note explicitly that fraccionamiento fires for both delitos — this is the evidence that señales are reusable and that the three-layer model (Eventos -> Señales -> Controles) is correct.
 
 **Timebox is hard.** Derive 2–3 delitos properly, then build. The method is the contribution; exhaustive catalog coverage is not. The named failure mode is eight weeks of legal research with coding starting in W10.
 
@@ -53,14 +53,14 @@ Apply the derivation chain to each delito in scope:
 
 Everything here exists to make the vertical slice possible. Build the minimum, not the general case.
 
-- [ ] Model the three layers in `packages/db` (Drizzle): `evento`, `señal` (definition + fired instance), `control`, `alerta`, `caso`. RUT is the entity key for proveedor and persona.
-- [ ] **D1 — the engine consumes declarative control definitions.** A control is data: which evento type it watches, which señales it composes, their weights, its thresholds, which delito it is bound to. The engine reads this structure; it does not contain per-control code. D1 is architecture and is always a MUST, independent of whether a UI ever exists to write those definitions.
-- [ ] Implement the scorer against the contract: `{ score, breakdown[] }`, where each `breakdown` entry names the señal, whether it fired, its weight and its contribution to the total. **No code path may return a bare number.** Enforce it in the type signature so it cannot be bypassed later.
-- [ ] Implement the threshold bucketing (probabilidad baja / media / alta) as configuration on the control definition, not constants in the engine.
-- [ ] Implement **two or three señales only** — enough to make one control meaningful. Pick from the Phase 1 derivation: fraccionamiento (intrínseca), proveedor recientemente constituido (relacional, fed from a CSV column), apellido compartido con el solicitante (relacional, fed from a CSV column).
-- [ ] Seed one control definition for corrupción entre particulares directly (a fixture / seed script). This is also the standing D2 fallback.
+- [x] Model the three layers in `packages/db` (Drizzle): `evento`, `señal` (definition + fired instance), `control`, `alerta`, `caso`. RUT is the entity key for proveedor and persona.
+- [x] **D1 — the engine consumes declarative control definitions.** A control is data: which evento type it watches, which señales it composes, their weights, its thresholds, which delito it is bound to. The engine reads this structure; it does not contain per-control code. D1 is architecture and is always a MUST, independent of whether a UI ever exists to write those definitions.
+- [x] Implement the scorer against the contract: `{ score, breakdown[] }`, where each `breakdown` entry names the señal, whether it fired, its weight and its contribution to the total. **No code path may return a bare number.** Enforce it in the type signature so it cannot be bypassed later.
+- [x] Implement the threshold bucketing (probabilidad baja / media / alta) as configuration on the control definition, not constants in the engine.
+- [x] Implement **two or three señales only** — enough to make one control meaningful. Pick from the Phase 1 derivation: fraccionamiento (intrínseca), proveedor recientemente constituido (relacional, fed from a CSV column), apellido compartido con el solicitante (relacional, fed from a CSV column).
+- [x] Seed one control definition for corrupción entre particulares directly (a fixture / seed script). This is also the standing D2 fallback.
 
-**Exit criterion:** a unit test that feeds one evento to the engine and asserts on the `breakdown[]`, not just the score.
+**Exit criterion:** a unit test that feeds one evento to the engine and asserts on the `breakdown[]`, not just the score. **Met 2026-10-06** — `packages/api/src/motor/motor.test.ts`, 8 tests. `contrato.test-d.ts` additionally proves the `{ score, breakdown }` contract is enforced by the compiler: a bare number, a result without the brand, and a score with no breakdown are all rejected.
 
 **Thesis output:** the architecture chapter — three layers, one engine many configuraciones, why rules-based scoring is *more* defensible to an auditor than opaque ML.
 
@@ -70,12 +70,12 @@ Everything here exists to make the vertical slice possible. Build the minimum, n
 
 The demo CSV is not test data. It is the script of the demo and the evaluation instrument of the thesis, and it must be built deliberately.
 
-- [ ] Design the planted narrative: a proveedor **constituido 5 días antes de la compra**; a proveedor whose **apellido is shared with the solicitante**; **tres compras justo bajo el umbral** (fraccionamiento).
-- [ ] Carry enrichment **as columns** — `fecha_constitucion_proveedor`, `flag_PEP`, `causas_judiciales`. This is the decision that makes the relacional señales run with **zero integrations**, and it removes the named failure mode of being blocked for weeks on SII / Poder Judicial / CMF credentials.
-- [ ] Bulk the file with clean, boring compras so the planted casos are not the only rows.
-- [ ] Maintain a separate **ground-truth file**: which rows are planted, which delito, which señal should catch each. Never inside the CSV the system ingests.
+- [x] Design the planted narrative: a proveedor **constituido 5 días antes de la compra**; a proveedor whose **apellido is shared with the solicitante**; **tres compras justo bajo el umbral** (fraccionamiento).
+- [x] Carry enrichment **as columns** — `fecha_constitucion_proveedor`, `flag_PEP`, `causas_judiciales`. This is the decision that makes the relacional señales run with **zero integrations**, and it removes the named failure mode of being blocked for weeks on SII / Poder Judicial / CMF credentials.
+- [x] Bulk the file with clean, boring compras so the planted casos are not the only rows.
+- [x] Maintain a separate **ground-truth file**: which rows are planted, which delito, which señal should catch each. Never inside the CSV the system ingests.
 
-**Exit criterion:** the CSV plus its ground truth exist and are versioned, before the ingest code that reads them.
+**Exit criterion:** the CSV plus its ground truth exist and are versioned, before the ingest code that reads them. **Met 2026-10-06** — `datasets/demo/compras-demo-v1.csv` (34 filas: 9 plantadas, 25 limpias) y `ground-truth-demo-v1.json`, ambos escritos antes del path de ingesta. `datasets/demo/verificar.ts` comprueba el dataset contra su ground truth sin base de datos: 5 alertas esperadas (3 alta, 2 media), 0 falsos positivos, 3 falsos negativos deliberados documentados.
 
 ---
 
@@ -83,15 +83,15 @@ The demo CSV is not test data. It is the script of the demo and the evaluation i
 
 One narrow path through every layer, in this order. Do not add a second control, a second delito or a second señal until the last box here is checked.
 
-- [ ] **Ingest** — CSV upload in `apps/web`, parsed server-side via a tRPC procedure, rows persisted as `evento` records. CSV only. No ERP, no adapters.
-- [ ] **Score** — run the seeded control definition over the ingested eventos; persist the `{ score, breakdown[] }` alongside the resulting `alerta`. The breakdown is stored, not recomputed at read time; the auditor asks about the decision as it was made.
-- [ ] **Explain** — the alerta detail screen: the score, the bucket, and every señal in the breakdown with what it contributed. Beside it, the **ficha del control** rendered from the same declarative definition the engine executed — what it watches, which señales, which weights, which thresholds. One artifact, two renderings.
-- [ ] **Review** — the flujo del encargado de cumplimiento: an alert queue, open an alerta, promote to `caso`. A human always makes the decision; the system never determines anything by itself.
-- [ ] **Close** — **cierre con justificación**: the encargado closes with a written reason, and it is recorded. This record is the highest-value evidence in the system: alertas prove the model was watching, the cierre proves what the organization decided despite the warning.
-- [ ] Wire Better-Auth so the closing action has a named actor. One role is enough for the slice.
+- [x] **Ingest** — CSV upload in `apps/web`, parsed server-side via a tRPC procedure, rows persisted as `evento` records. CSV only. No ERP, no adapters.
+- [x] **Score** — run the seeded control definition over the ingested eventos; persist the `{ score, breakdown[] }` alongside the resulting `alerta`. The breakdown is stored, not recomputed at read time; the auditor asks about the decision as it was made.
+- [x] **Explain** — the alerta detail screen: the score, the bucket, and every señal in the breakdown with what it contributed. Beside it, the **ficha del control** rendered from the same declarative definition the engine executed — what it watches, which señales, which weights, which thresholds. One artifact, two renderings.
+- [x] **Review** — the flujo del encargado de cumplimiento: an alert queue, open an alerta, promote to `caso`. A human always makes the decision; the system never determines anything by itself.
+- [x] **Close** — **cierre con justificación**: the encargado closes with a written reason, and it is recorded. This record is the highest-value evidence in the system: alertas prove the model was watching, the cierre proves what the organization decided despite the warning.
+- [x] Wire Better-Auth so the closing action has a named actor. One role is enough for the slice.
 - [ ] Rehearse the full flow yourself, on seeded data, start to finish, and time it.
 
-**Exit criterion (the project's true midpoint):** upload the demo CSV on a clean database, and reach a closed caso with a justificación, without touching the console.
+**Exit criterion (the project's true midpoint):** upload the demo CSV on a clean database, and reach a closed caso with a justificación, without touching the console. **Met 2026-10-06 por la API** — base limpia + seed, `mpd.ingesta.subir` (34/34 filas, 5 alertas), cola ordenada por score, desglose persistido, `mpd.casos.crear`, y `mpd.alertas.revisar` con cierre. Verificado que cerrar/descartar/escalar sin justificación es rechazado. **Pendiente: recorrer el flujo en el navegador y cronometrarlo.**
 
 **Thesis output:** the flujo del encargado chapter, plus screenshots taken now rather than reconstructed later.
 
@@ -103,15 +103,17 @@ Synthetic data with ground truth is the evaluation methodology, not a compromise
 
 **The risk:** the same person designs both the planted casos and the señales that catch them, so the evaluation proves nothing. A panelist will ask, "you built the data to match your rules."
 
-- [ ] Implement the measurement harness: run the engine over the dataset, compare alertas against ground truth, report precisión and recall per control.
+- [x] Implement the measurement harness: run the engine over the dataset, compare alertas against ground truth, report precisión and recall per control.
 - [ ] **Countermeasure — separate the two authorships in time and in source.** Concretely, all of the following:
-  - [ ] Generate a second batch of casos **derived only from the Phase 1 legal derivation** (conductas típicas taken from the law), written before looking at which señales were implemented. Some of these will be conductas the engine cannot catch — that is the point, and the misses are a finding, not a defect.
-  - [ ] Include **negative controls**: rows that look suspicious on a dimension no señal reads, and rows that legitimately trip a señal (a genuinely new proveedor, a legitimate small compra). Measure the false positives; report them.
-  - [ ] Have a third party — supervisor, classmate, or the panel-facing reviewer — plant a batch of casos **without being shown the señal definitions**, and score blind against it.
-  - [ ] Report the two batches **separately** in the thesis. The self-authored batch demonstrates the mechanism; the independent batch is the one that carries evidential weight.
-- [ ] Record the honest limitation in the thesis regardless of the numbers: synthetic data measures whether the señales detect the conductas as derived, not whether they detect real fraud.
+  - [x] Generate a second batch of casos **derived only from the Phase 1 legal derivation** (conductas típicas taken from the law), written before looking at which señales were implemented. Some of these will be conductas the engine cannot catch — that is the point, and the misses are a finding, not a defect.
+  - [x] Include **negative controls**: rows that look suspicious on a dimension no señal reads, and rows that legitimately trip a señal (a genuinely new proveedor, a legitimate small compra). Measure the false positives; report them.
+  - [ ] Have a third party — supervisor, classmate, or the panel-facing reviewer — plant a batch of casos **without being shown the señal definitions**, and score blind against it. **NO EJECUTABLE POR EL AUTOR — sigue abierta.** Andamiaje listo 2026-10-08: `datasets/evaluacion/PROTOCOLO-LOTE-C.md` (qué entregar y qué retener), las plantillas de CSV y de ground truth, y soporte en el harness. Requiere una persona que no haya visto el catálogo de señales.
+  - [x] Report the two batches **separately** in the thesis. The self-authored batch demonstrates the mechanism; the independent batch is the one that carries evidential weight.
+- [x] Record the honest limitation in the thesis regardless of the numbers: synthetic data measures whether the señales detect the conductas as derived, not whether they detect real fraud.
 
 **Thesis output:** the evaluation methodology chapter, including this countermeasure. This is what converts the proposal's named weakness ("no real data for ML") into the thesis's method.
+
+**Parcialmente cumplida 2026-10-08.** Harness en `datasets/evaluacion/harness.ts` (`bun run evaluar`), lote B de 18 filas derivado de la ley, 5 controles negativos. Resultados y hallazgos en `evaluation-methodology.md`: precisión 0.667, recall total 0.250, recall sobre lo cubierto 0.500. Tres hallazgos reportables y una brecha estructural cuantificada (4 de 8 conductas que ninguna señal lee). **Falta el lote C ciego**, que es el único con peso evidencial.
 
 ---
 
@@ -125,12 +127,17 @@ The split exists to give a clean fallback seam. If D2 stalls, the engine is unaf
 
 ## Phase 6 — D2, authoring sin código (W8–W10)
 
-- [ ] Authoring form in `apps/web` over `packages/ui`: pick the delito, pick the evento type, select señales from the library, set weights, set thresholds. Persist a control definition the engine can already execute unchanged.
-- [ ] Validate a definition before it is saved; a malformed control must never reach the engine.
-- [ ] Render the **ficha del control** from the authored definition — free, because it is the same artifact.
-- [ ] Rehearse the **killer demo move**: author a new control live, re-run the same CSV, a different caso appears. Proves the platform claim rather than asserting it.
+- [x] Authoring form in `apps/web` over `packages/ui`: pick the delito, pick the evento type, select señales from the library, set weights, set thresholds. Persist a control definition the engine can already execute unchanged.
+- [x] Validate a definition before it is saved; a malformed control must never reach the engine.
+- [x] Render the **ficha del control** from the authored definition — free, because it is the same artifact.
+- [x] Rehearse the **killer demo move**: author a new control live, re-run the same CSV, a different caso appears. Proves the platform claim rather than asserting it.
+
+**D2 OPERATIVO 2026-10-15, tres semanas antes del corte.** Rutas `/controles`, `/controles/nuevo` y `/controles/$codigo` en `apps/web`. El motor ejecuta la definicion autorada sin modificarse, la ficha se renderiza de la misma definicion, y `controles.reevaluar` corre un control sobre las compras ya ingeridas sin volver a subir el CSV (preserva alertas previas: omite eventos ya evaluados con esa version). Validacion probada: rechaza senales que el motor no puede ejecutar, umbrales invertidos, codigos duplicados y definiciones sin senales.
+
+**Golpe de demo ensayado:** autorar `frac-compras-01` en vivo levanta alerta sobre PLT-D-0003, una compra que el control sembrado puntuaba en 0.15 y dejaba en silencio. Conecta directamente con el hallazgo "vistas pero no alertadas" del lote B.
 
 **★ FALLBACK TRIGGER — the pre-committed cutoff date (end of W10).**
+*No se activo: D2 funciona. El andamiaje de respaldo (`db:reset-demo`, definiciones sembradas) sigue operativo de todos modos.*
 If, on that date, a control authored through the UI does not execute end to end:
 
 - [ ] Stop D2 immediately. Do not spend W11 finishing it. The named failure mode is a half-built authoring UI that neither works nor got replaced in time.
