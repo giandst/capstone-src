@@ -1,0 +1,33 @@
+{
+	"lote": "C",
+	"nombre": "Lote ciego plantado por un tercero",
+	"dataset": "lote-c-ciego.csv",
+	"version": "0.0.0-PLANTILLA",
+	"creado": "PENDIENTE",
+	"estado": "SIN EJECUTAR — requiere una persona distinta del autor del sistema",
+	"proposito": "Es el unico lote con peso evidencial pleno. Mide deteccion contra casos que el autor del sistema no diseno y no vio antes de medir.",
+	"autoria": {
+		"plantado_por": "PENDIENTE — nombre y rol (profesor guia, companero, revisor)",
+		"fecha_de_plantado": "PENDIENTE",
+		"material_entregado": "Esquema de columnas del CSV + descripcion legal de CP art. 287 bis / 287 ter. Ver PROTOCOLO-LOTE-C.md.",
+		"material_retenido": "Catalogo de senales, pesos, umbrales y definicion del control. Sin esto la separacion de autoria no existe.",
+		"declaracion_del_tercero": "PENDIENTE — 'Confirmo que planté estos casos sin haber visto el catálogo de señales, los pesos ni los umbrales del sistema.'"
+	},
+	"filas": [
+		{
+			"id_compra": "LC-EJEMPLO-01",
+			"rol": "control_negativo",
+			"es_conducta_tipica": false,
+			"tipo_de_control": "compra legitima",
+			"conducta": "Fila de ejemplo. Reemplazar por los casos reales del tercero.",
+			"nota": "PLANTILLA: borrar esta fila."
+		}
+	],
+	"instrucciones_para_completar": {
+		"rol": "'conducta' para una fila que representa el delito; 'control_negativo' para una compra legitima; 'contexto' para filas que solo aportan historial y no se miden.",
+		"es_conducta_tipica": "true solo si la fila representa realmente una instancia de la conducta tipica del delito. Es el denominador del recall.",
+		"cubierta_por_diseno": "NO COMPLETAR. Este campo lo llena el autor del sistema DESPUES de medir, y debe quedar registrado que se lleno despues.",
+		"conducta": "Descripcion en palabras de que conducta se planto y por que constituye el delito.",
+		"orden_obligatorio": "El tercero completa rol, es_conducta_tipica y conducta. Solo entonces el autor ejecuta el harness. Si el autor mira las filas antes de medir, el lote pierde su valor y hay que repetirlo."
+	}
+}

@@ -1,0 +1,2 @@
+id_compra,fecha,monto,rut_proveedor,razon_social_proveedor,fecha_constitucion_proveedor,flag_pep,causas_judiciales,n_oferentes,rut_solicitante,nombres_solicitante,apellido_paterno_solicitante,apellido_materno_solicitante,rut_aprobador,nombres_aprobador,apellido_paterno_aprobador,apellido_materno_aprobador
+LC-EJEMPLO-01,2026-11-03,3200000,76.100.200-3,Proveedor de Ejemplo Ltda,2012-05-14,0,0,3,15.000.111-2,Nombre,ApellidoPaterno,ApellidoMaterno,11.000.222-3,Aprobador,ApellidoPaterno,ApellidoMaterno
