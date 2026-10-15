@@ -5,29 +5,34 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 export function createAuth() {
-  const db = createDb();
+	const db = createDb();
 
-  return betterAuth({
-    database: drizzleAdapter(db, {
-      provider: "sqlite",
+	// SameSite=None requires Secure, and Secure requires HTTPS. Over plain http — local
+	// dev and LAN demos — the browser refuses the cookie and the session never sticks,
+	// so fall back to lax there and keep the cross-origin behaviour when served over TLS.
+	const sobreHttps = env.BETTER_AUTH_URL.startsWith("https://");
 
-      schema: schema,
-    }),
-    trustedOrigins: [env.CORS_ORIGIN],
-    emailAndPassword: {
-      enabled: true,
-    },
-    secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.BETTER_AUTH_URL,
-    advanced: {
-      defaultCookieAttributes: {
-        sameSite: "none",
-        secure: true,
-        httpOnly: true,
-      },
-    },
-    plugins: [],
-  });
+	return betterAuth({
+		database: drizzleAdapter(db, {
+			provider: "sqlite",
+
+			schema: schema,
+		}),
+		trustedOrigins: [env.CORS_ORIGIN],
+		emailAndPassword: {
+			enabled: true,
+		},
+		secret: env.BETTER_AUTH_SECRET,
+		baseURL: env.BETTER_AUTH_URL,
+		advanced: {
+			defaultCookieAttributes: {
+				sameSite: sobreHttps ? "none" : "lax",
+				secure: sobreHttps,
+				httpOnly: true,
+			},
+		},
+		plugins: [],
+	});
 }
 
 export const auth = createAuth();

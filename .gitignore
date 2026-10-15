@@ -12,6 +12,9 @@ build
 apps/web/src/routeTree.gen.ts
 local.db
 local.db-*
+# Local SQLite databases are regenerable: db:push + db:seed + the demo CSV.
+*.db
+*.db-*
 
 # Environment variables
 .env
