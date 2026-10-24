@@ -95,7 +95,7 @@ A **mandate to meet**, carried by one person. Ley 20.393 and Ley 21.595 oblige C
 - **Monitoreo continuo.** No re-evaluation of the existing proveedor base when an external source moves; it presupposes external sources.
 - **Blocking enforcement.** No blocking a compra and no requiring a second approval. That would move the system from informing a human decision to constraining one.
 - **Machine learning in any role**, prioritization included. Rules-based scoring is the more defensible evaluation story, and ranking is meaningless before there is a volume of alertas to rank.
-- **Multi-tenant.** One organization, one instance.
+- **Multi-tenant.** One organization, one instance. *Preserved, not reversed, by `adr-001-topologia-de-dos-instancias.md`: that decision adopts one instance per organization plus a shared control plane, which is the opposite of multi-tenant.*
 - **Gestión documental** — no document upload, no storing the política that justifies a control. It is item #1 of trabajo futuro.
 - Not a dashboard product. The output is an evidence trail; reporting surfaces beyond the alerta and the ficha del control are out.
 - Not exhaustive delito coverage. Two or three delitos, derived properly.
