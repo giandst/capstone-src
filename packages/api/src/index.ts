@@ -26,33 +26,32 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
 });
 
 /**
- * Restringe un procedimiento a ciertos roles.
+ * Restricts a procedure to a set of roles.
  *
- * El auditor queda fuera de todo lo que escribe, a proposito: su funcion es
- * evaluar el modelo, y un evaluador que pueda alterar lo que evalua no es
- * independiente. La restriccion es parte del argumento, no una limitacion de la
- * implementacion.
+ * The auditor is excluded from everything that writes, deliberately: their job
+ * is to evaluate the modelo, and an evaluator who can alter what they evaluate
+ * is not independent. The restriction is part of the argument, not a limitation
+ * of the implementation.
  */
-function exigirRol(...permitidos: Rol[]) {
+function requireRole(...allowed: Rol[]) {
 	return protectedProcedure.use(({ ctx, next }) => {
-		if (!permitidos.includes(ctx.rol)) {
+		if (!allowed.includes(ctx.rol)) {
 			throw new TRPCError({
 				code: "FORBIDDEN",
-				message: `Esta acción requiere el rol ${permitidos.join(" o ")}. La sesión actual es ${ctx.rol}.`,
+				message: `Esta acción requiere el rol ${allowed.join(" o ")}. La sesión actual es ${ctx.rol}.`,
 			});
 		}
 		return next({ ctx });
 	});
 }
 
-/** Lectura: los tres roles. El auditor existe para poder leerlo todo. */
+/** Read access: all three roles. The auditor exists in order to read everything. */
 export const lecturaProcedure = protectedProcedure;
 
-/** Operación del modelo: ingesta, autoría de controles, revisión corriente. */
-export const encargadoProcedure = exigirRol("encargado");
+/** Operating the modelo: ingesta, authoring controles, routine review. */
+export const encargadoProcedure = requireRole("encargado");
 
-/** Resolución de lo escalado. Ver `flujo-del-encargado`: independencia. */
-export const comiteProcedure = exigirRol("comite");
-
-/** Acciones que cualquiera de los dos roles operativos puede ejecutar. */
-export const operativoProcedure = exigirRol("encargado", "comite");
+/** Actions either operating role may take. The comité's exclusive hold on
+ *  escalated alertas is not a role gate: it depends on the alerta's estado, so
+ *  it is enforced in the handler. */
+export const operativoProcedure = requireRole("encargado", "comite");

@@ -1,15 +1,15 @@
 /**
- * Asigna el rol a cada usuario de demostración.
+ * Assigns a rol to each demo user.
  *
- * Los roles se asignan directamente en la base porque esta iteración no tiene
- * pantalla de administración de usuarios, y construirla no aporta al argumento
- * del prototipo. Queda declarado como trabajo futuro.
+ * Roles are written straight to the database because this iteration has no user
+ * administration screen, and building one adds nothing to the prototype's
+ * argument. Declared as trabajo futuro.
  *
  * Run: bun run db:roles
  */
 import dotenv from "dotenv";
 
-// Igual que en reset-demo.ts: bajo turbo el cwd es packages/db, donde no hay .env.
+// Same as reset-demo.ts: under turbo the cwd is packages/db, which has no .env.
 dotenv.config({ path: `${import.meta.dir}/../../../../apps/server/.env` });
 
 const { eq } = await import("drizzle-orm");
@@ -19,36 +19,36 @@ const { perfil, ROLES } = await import("../schema/mpd");
 
 type Rol = (typeof ROLES)[number];
 
-const ASIGNACIONES: Array<[string, Rol]> = [
+const ASSIGNMENTS: Array<[string, Rol]> = [
 	["a@a.cl", "encargado"],
 	["b@b.cl", "comite"],
 	["c@c.cl", "auditor"],
 ];
 
-export async function asignarRoles() {
-	const aplicados: string[] = [];
-	const faltantes: string[] = [];
+export async function assignRoles() {
+	const applied: string[] = [];
+	const missing: string[] = [];
 
-	for (const [correo, rol] of ASIGNACIONES) {
-		const u = await db.query.user.findFirst({ where: eq(user.email, correo) });
+	for (const [email, rol] of ASSIGNMENTS) {
+		const u = await db.query.user.findFirst({ where: eq(user.email, email) });
 		if (!u) {
-			faltantes.push(correo);
+			missing.push(email);
 			continue;
 		}
 		await db
 			.insert(perfil)
 			.values({ userId: u.id, rol })
 			.onConflictDoUpdate({ target: perfil.userId, set: { rol } });
-		aplicados.push(`${correo} → ${rol}`);
+		applied.push(`${email} → ${rol}`);
 	}
 
-	return { aplicados, faltantes };
+	return { applied, missing };
 }
 
 if (import.meta.main) {
-	const r = await asignarRoles();
-	for (const a of r.aplicados) console.log(`  ${a}`);
-	if (r.faltantes.length) {
-		console.log(`  sin usuario aún: ${r.faltantes.join(", ")}`);
+	const r = await assignRoles();
+	for (const a of r.applied) console.log(`  ${a}`);
+	if (r.missing.length) {
+		console.log(`  sin usuario aún: ${r.missing.join(", ")}`);
 	}
 }

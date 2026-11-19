@@ -1,54 +1,54 @@
 #!/usr/bin/env bash
-# Empaqueta la aplicación en una carpeta portable que corre en cualquier máquina
-# Linux x64, sin Bun, sin Node, sin el repositorio y sin Docker.
+# Packages the app into a portable folder that runs on any Linux x64 machine,
+# with no Bun, no Node, no repository and no Docker.
 #
 #   ./empaquetar.sh
 #
-# Produce dist-portable/ con el ejecutable, la web construida, la base sembrada y
-# el CSV de demostración. Esa carpeta se copia a un pendrive y funciona.
+# Produces dist-portable/ with the executable, the built web app, the seeded
+# database and the demo CSV. Copy that folder to a USB stick and it works.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 SALIDA="dist-portable"
-# El puerto queda horneado en la interfaz, porque la URL de la API se resuelve en
-# tiempo de construccion. Para otro puerto: PUERTO=4000 ./empaquetar.sh
+# The port is baked into the web app, because the API URL is resolved at build
+# time. For a different port: PUERTO=4000 ./empaquetar.sh
 PUERTO_APP="${PUERTO:-3000}"
 echo "══ Empaquetando la Plataforma MPD (puerto ${PUERTO_APP}) ══"
 
 rm -rf "$SALIDA"
 mkdir -p "$SALIDA/web" "$SALIDA/datos"
 
-# 1. La web, apuntando al mismo origen: el ejecutable sirve API y web en un puerto.
+# 1. The web app. The executable serves both API and web on a single port.
 echo "[1/5] Construyendo la interfaz..."
 ( cd apps/web && VITE_SERVER_URL="http://localhost:${PUERTO_APP}" \
     bunx vite build --outDir "../../$SALIDA/web" --emptyOutDir )
 
-# 2. El servidor como ejecutable único.
+# 2. The server as a single executable.
 echo "[2/5] Compilando el servidor a un ejecutable..."
-# libsql queda externo: su binario nativo no puede embeberse, y la carga diferida
-# en packages/db hace que nunca se resuelva con una base en archivo local.
+# libsql stays external: its native binary cannot be embedded, and the lazy load
+# in packages/db means it is never resolved for a local file database.
 bun build --compile --minify \
   --external @libsql/client \
   ./apps/server/src/index.ts \
   --outfile "$SALIDA/plataforma-mpd"
 
-# 3. La base de datos sembrada: catálogo de señales y el control inicial.
+# 3. The seeded database: the señal catalog and the initial control.
 echo "[3/5] Preparando la base de datos..."
 DB_ABS="$(pwd)/$SALIDA/datos/mpd.db"
 rm -f "$DB_ABS"
-# drizzle-kit se ejecuta desde packages/db porque ahi resuelve drizzle-orm.
+# drizzle-kit runs from packages/db, which is where drizzle-orm resolves.
 ( cd packages/db && bunx drizzle-kit push --dialect sqlite \
     --schema ./src/schema --url "file:$DB_ABS" --force >/dev/null 2>&1 )
 set -a; . apps/server/.env; set +a
 DATABASE_URL="file:$DB_ABS" bun run packages/db/src/seed/mpd.ts >/dev/null
 
-# 4. El CSV de demostración y el lanzador.
+# 4. The demo CSV and the launcher.
 echo "[4/5] Copiando datos de demostración y lanzador..."
 cp datasets/demo/compras-demo-v1.csv "$SALIDA/datos/"
 
 cat > "$SALIDA/INICIAR.sh" <<'LANZADOR'
 #!/usr/bin/env bash
-# Inicia la Plataforma MPD. No requiere instalar nada.
+# Starts the Plataforma MPD. Nothing to install.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -61,10 +61,10 @@ if [[ "$PUERTO" != "PUERTO_HORNEADO" ]]; then
   echo
 fi
 
-# Si el puerto esta ocupado, el ejecutable no puede tomarlo y lo que se ve en
-# pantalla es lo que sirve el otro proceso: datos que no son los de este paquete.
-# Se comprueba el PUERTO y no el nombre del proceso, porque cualquier cosa puede
-# tenerlo (un servidor de desarrollo, otra copia del paquete).
+# If the port is taken, the executable cannot bind it and what shows on screen
+# is whatever the other process serves: data that is not this package's. The
+# check is on the PORT and not the process name, because anything may hold it
+# (a dev server, another copy of the package).
 if ss -tln 2>/dev/null | grep -q ":${PUERTO} "; then
   echo "El puerto ${PUERTO} esta ocupado por otro proceso."
   echo
@@ -74,8 +74,8 @@ if ss -tln 2>/dev/null | grep -q ":${PUERTO} "; then
   exit 1
 fi
 
-# Por defecto arranca con alertas ya cargadas en estados variados.
-# --limpia arranca con la cola vacia, para mostrar la ingesta desde cero.
+# Starts with alertas already loaded in varied estados by default.
+# --limpia starts with an empty queue, to demo ingesta from scratch.
 if [[ "${1:-}" == "--limpia" ]]; then
   cp datos/mpd-limpia.db datos/mpd.db
   echo "Cola vacia: la carga del CSV es parte de la demostracion."
@@ -106,7 +106,7 @@ if ! curl -sf -o /dev/null "http://localhost:${PUERTO}/salud"; then
   exit 1
 fi
 
-# Alta del usuario de demostración. Si ya existe, el endpoint falla y se ignora.
+# Sign the demo user up. If they exist, the endpoint fails and it is ignored.
 curl -s -o /dev/null -X POST "http://localhost:${PUERTO}/api/auth/sign-up/email" \
   -H 'Content-Type: application/json' \
   -d '{"name":"Encargada de Cumplimiento","email":"a@a.cl","password":"demo1234"}' || true
@@ -190,12 +190,12 @@ PARA EMPEZAR DE NUEVO
   limpia de la base al equipo.
 LEEME
 
-# 5. Datos de demostracion con estados variados, por la API real del ejecutable.
+# 5. Demo data in varied estados, produced through the executable's real API.
 echo "[5/5] Generando alertas de demostración en estados variados..."
 ./preparar-datos-demo.sh "$SALIDA"
 
-# mpd.db queda CON alertas: es lo que se quiere ver al entrar.
-# Se guarda tambien una copia con la cola vacia, para mostrar la ingesta desde cero.
+# mpd.db ships WITH alertas: that is what should be on screen on arrival.
+# A copy with an empty queue is kept as well, to demo ingesta from scratch.
 cp "$SALIDA/datos/mpd.db" "$SALIDA/datos/mpd-con-alertas.db"
 LIMPIA="$(pwd)/$SALIDA/datos/mpd-limpia.db"
 rm -f "$LIMPIA"

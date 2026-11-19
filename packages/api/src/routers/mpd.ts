@@ -19,7 +19,6 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import {
-	comiteProcedure,
 	encargadoProcedure,
 	lecturaProcedure,
 	operativoProcedure,
@@ -330,10 +329,10 @@ export const mpdRouter = router({
 					});
 				}
 
-				// Independencia. Una alerta escalada salio del alcance del encargado de
-				// cumplimiento a proposito: el caso tipico es una alerta sobre la persona
-				// de la que depende, donde no puede resolver sin conflicto de interes.
-				// Desde ese momento solo el comite de etica la cierra o la descarta.
+				// Independence. An escalated alerta left the encargado de cumplimiento's
+				// reach deliberately: the typical case is an alerta about the person they
+				// report to, which they cannot resolve without a conflict of interest.
+				// From that point only the comité de ética closes or dismisses it.
 				const esCierre =
 					input.accion === "cerrar" || input.accion === "descartar";
 				if (
@@ -350,7 +349,7 @@ export const mpdRouter = router({
 					});
 				}
 
-				// El comite interviene sobre lo escalado; la revision corriente es del
+				// The comité acts on escalated alertas; routine review belongs to the
 				// encargado de cumplimiento.
 				if (ctx.rol === "comite" && existente.estado !== "escalada") {
 					throw new TRPCError({

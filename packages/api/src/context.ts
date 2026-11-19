@@ -15,16 +15,16 @@ export async function createContext({ context }: CreateContextOptions) {
 		headers: context.req.raw.headers,
 	});
 
-	// El rol se resuelve en el contexto y no en cada procedimiento, para que las
-	// reglas de autorizacion queden en un solo lugar.
+	// The rol is resolved here rather than in each procedure, so the authorization
+	// rules live in one place.
 	let rol: Rol | null = null;
 	if (session?.user?.id) {
-		const fila = await db.query.perfil.findFirst({
+		const row = await db.query.perfil.findFirst({
 			where: eq(perfil.userId, session.user.id),
 		});
-		// Un usuario sin perfil asignado queda como encargado: es el rol del unico
-		// usuario que existia antes de introducir los roles.
-		rol = fila?.rol ?? "encargado";
+		// A user with no perfil row falls back to encargado: that was the role of the
+		// only user that existed before roles were introduced.
+		rol = row?.rol ?? "encargado";
 	}
 
 	return {

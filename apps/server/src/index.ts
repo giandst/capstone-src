@@ -35,17 +35,17 @@ app.use(
 
 app.get("/salud", (c) => c.text("OK"));
 
-// Modo portable: cuando WEB_DIR apunta a la web ya construida, este proceso la
-// sirve además de la API. Un solo puerto y un solo ejecutable, sin repositorio ni
-// servidor de desarrollo. Sin la variable, el comportamiento no cambia.
+// Portable mode: when WEB_DIR points at the built web app, this process serves
+// it alongside the API. One port, one executable, no repository and no dev
+// server. Without the variable, behaviour is unchanged.
 const WEB_DIR = process.env.WEB_DIR;
 
 if (WEB_DIR) {
 	app.use("/assets/*", serveStatic({ root: WEB_DIR }));
 	app.get("/favicon.ico", serveStatic({ root: WEB_DIR, path: "favicon.ico" }));
 
-	// La aplicación enruta en el cliente: cualquier ruta que no sea API ni activo
-	// devuelve el index para que el router del navegador resuelva.
+	// The app routes on the client: any path that is not API or asset returns the
+	// index so the browser router can resolve it.
 	app.get("*", serveStatic({ root: WEB_DIR, path: "index.html" }));
 } else {
 	app.get("/", (c) => c.text("OK"));

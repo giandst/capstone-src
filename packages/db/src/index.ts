@@ -5,40 +5,39 @@ import type { drizzle as drizzleLibsql } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 
 /**
- * El driver nativo de libsql no puede embeberse en un ejecutable único de Bun, y
- * el despliegue portable es justamente un ejecutable único. SQLite viene
- * compilado dentro de Bun, así que para una base en archivo local se usa ese
- * driver y el paquete queda sin dependencias nativas.
+ * libsql's native driver cannot be embedded in a Bun single-file executable, and
+ * the portable deployment is exactly that. Bun ships SQLite compiled in, so a
+ * local file database uses that driver and the package carries no native deps.
  *
- * Turso remoto (libsql://, https://) sigue usando el driver de libsql, de modo
- * que el sustrato declarado en RNF-13 no cambia. Su carga es diferida a
- * propósito: un import estático se incluiría en el ejecutable y fallaría al
- * arrancar aunque nunca se use una base remota.
+ * Remote Turso (libsql://, https://) still uses the libsql driver, so the
+ * substrate declared in RNF-13 does not change. It is loaded lazily on purpose:
+ * a static import would be bundled into the executable and fail at startup even
+ * when no remote database is ever used.
  */
-type Base = ReturnType<typeof drizzleLibsql<typeof schema>>;
+type Database = ReturnType<typeof drizzleLibsql<typeof schema>>;
 
-function esArchivoLocal(url: string): boolean {
+function isLocalFile(url: string): boolean {
 	return url.startsWith("file:") || !url.includes("://");
 }
 
-function crearRemota(url: string): Base {
+function createRemote(url: string): Database {
 	const { createClient } = require("@libsql/client");
 	const { drizzle } = require("drizzle-orm/libsql");
 	return drizzle({ client: createClient({ url }), schema });
 }
 
-export function createDb(): Base {
+export function createDb(): Database {
 	const url = env.DATABASE_URL;
 
-	if (esArchivoLocal(url)) {
-		const ruta = url.replace(/^file:/, "");
-		// Ambos drivers exponen la misma superficie para las consultas que usa el
-		// proyecto; se unifica el tipo declarado para no duplicar las firmas en
-		// cada consulta del resto del código.
-		return drizzleBun({ connection: ruta, schema }) as unknown as Base;
+	if (isLocalFile(url)) {
+		const path = url.replace(/^file:/, "");
+		// Both drivers expose the same surface for the queries this project makes,
+		// so the declared type is unified to avoid duplicating signatures at every
+		// call site.
+		return drizzleBun({ connection: path, schema }) as unknown as Database;
 	}
 
-	return crearRemota(url);
+	return createRemote(url);
 }
 
 export const db = createDb();

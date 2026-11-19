@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Inicia la Plataforma MPD. No requiere instalar nada.
+# Starts the Plataforma MPD. Nothing to install.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,10 +12,10 @@ if [[ "$PUERTO" != "3000" ]]; then
   echo
 fi
 
-# Si el puerto esta ocupado, el ejecutable no puede tomarlo y lo que se ve en
-# pantalla es lo que sirve el otro proceso: datos que no son los de este paquete.
-# Se comprueba el PUERTO y no el nombre del proceso, porque cualquier cosa puede
-# tenerlo (un servidor de desarrollo, otra copia del paquete).
+# If the port is taken, the executable cannot bind it and what shows on screen
+# is whatever the other process serves: data that is not this package's. The
+# check is on the PORT and not the process name, because anything may hold it
+# (a dev server, another copy of the package).
 if ss -tln 2>/dev/null | grep -q ":${PUERTO} "; then
   echo "El puerto ${PUERTO} esta ocupado por otro proceso."
   echo
@@ -25,8 +25,8 @@ if ss -tln 2>/dev/null | grep -q ":${PUERTO} "; then
   exit 1
 fi
 
-# Por defecto arranca con alertas ya cargadas en estados variados.
-# --limpia arranca con la cola vacia, para mostrar la ingesta desde cero.
+# Starts with alertas already loaded in varied estados by default.
+# --limpia starts with an empty queue, to demo ingesta from scratch.
 if [[ "${1:-}" == "--limpia" ]]; then
   cp datos/mpd-limpia.db datos/mpd.db
   echo "Cola vacia: la carga del CSV es parte de la demostracion."
@@ -57,7 +57,7 @@ if ! curl -sf -o /dev/null "http://localhost:${PUERTO}/salud"; then
   exit 1
 fi
 
-# Alta del usuario de demostración. Si ya existe, el endpoint falla y se ignora.
+# Sign the demo user up. If they exist, the endpoint fails and it is ignored.
 curl -s -o /dev/null -X POST "http://localhost:${PUERTO}/api/auth/sign-up/email" \
   -H 'Content-Type: application/json' \
   -d '{"name":"Encargada de Cumplimiento","email":"a@a.cl","password":"demo1234"}' || true

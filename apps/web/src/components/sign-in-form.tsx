@@ -20,7 +20,7 @@ export default function SignInForm({
 		from: "/",
 	});
 	const { isPending } = authClient.useSession();
-	const [entrando, setEntrando] = useState(false);
+	const [signingIn, setSigningIn] = useState(false);
 
 	const form = useForm({
 		defaultValues: {
@@ -144,22 +144,22 @@ export default function SignInForm({
 					type="button"
 					variant="outline"
 					className="w-full"
-					disabled={entrando}
+					disabled={signingIn}
 					onClick={async () => {
-						setEntrando(true);
+						setSigningIn(true);
 						await authClient.signIn.email(
 							{ email: "a@a.cl", password: "demo1234" },
 							{
 								onSuccess: () => navigate({ to: "/alertas" }),
 								onError: (error) => {
-									setEntrando(false);
+									setSigningIn(false);
 									toast.error(error.error.message || error.error.statusText);
 								},
 							},
 						);
 					}}
 				>
-					{entrando ? "Ingresando…" : "Entrar a la demostración"}
+					{signingIn ? "Ingresando…" : "Entrar a la demostración"}
 				</Button>
 				<p className="mt-2 text-center text-muted-foreground text-xs">
 					Acceso directo con el usuario de demostración.

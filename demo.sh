@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Arranca la demostración desde un punto conocido.
+# Starts the demo from a known state.
 #
-#   ./demo.sh           reinicia la base y levanta la aplicación
-#   ./demo.sh --cargado reinicia, carga el CSV y levanta (si falla la carga en vivo)
+#   ./demo.sh           resets the database and starts the app
+#   ./demo.sh --cargado resets, loads the CSV and starts (if live ingesta fails)
 #
-# Funciona en cualquier red, incluso sin red: todo apunta a localhost.
+# Works on any network, and with none: everything points at localhost.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -41,8 +41,8 @@ if ! curl -sf -o /dev/null http://localhost:3001/; then
   exit 1
 fi
 
-# Alta del usuario de demostración. Si ya existe, el endpoint falla y se ignora:
-# así una base recreada desde cero queda igualmente usable.
+# Sign the demo user up. If they exist the endpoint fails and it is ignored, so
+# a database recreated from scratch is usable all the same.
 curl -s -o /dev/null -X POST http://localhost:3000/api/auth/sign-up/email \
   -H 'Content-Type: application/json' -H 'Origin: http://localhost:3001' \
   -d '{"name":"Encargada de Cumplimiento","email":"a@a.cl","password":"demo1234"}' || true

@@ -356,16 +356,16 @@ export const revisionRelations = relations(revision, ({ one }) => ({
 }));
 
 // ---------------------------------------------------------------------------
-// Roles. Tabla aparte y no una columna en `user`, porque ese esquema lo maneja
-// Better-Auth y conviene no mezclar lo del dominio con lo de la autenticacion.
+// Roles live in their own table rather than a column on `user`, because that
+// schema belongs to Better-Auth and domain concerns are kept out of it.
 //
-// Los tres roles salen de la derivacion, no de una invencion:
-//   encargado — el usuario principal del modelo (Ley 20.393 art. 4 letra a)
-//   auditor   — evaluacion por un tercero independiente, que el art. 4 reformado
-//               por la Ley 21.595 convierte en exigencia y no en figura opcional
-//   comite    — resuelve lo escalado, que es la respuesta al problema de
-//               independencia: el encargado no puede cerrar una alerta sobre la
-//               persona de la que depende
+// The three roles come from the derivation, not from invention:
+//   encargado — the modelo's primary user (Ley 20.393 art. 4 letra a)
+//   auditor   — evaluation by an independent third party, which art. 4 as
+//               amended by Ley 21.595 makes a requirement, not an option
+//   comite    — resolves escalated alertas, which answers the independence
+//               problem: the encargado cannot close an alerta about the person
+//               they report to
 // ---------------------------------------------------------------------------
 
 export const ROLES = ["encargado", "auditor", "comite"] as const;

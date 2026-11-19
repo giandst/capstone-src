@@ -30,7 +30,7 @@ function RouteComponent() {
 		enabled: Boolean(detalle.data?.alerta.controlCodigo),
 	});
 
-	const { esAuditor, esComite, esEncargado } = useRol();
+	const { isAuditor, isComite, isEncargado } = useRol();
 	const [justificacion, setJustificacion] = useState("");
 	const [resumen, setResumen] = useState("");
 
@@ -67,9 +67,9 @@ function RouteComponent() {
 		detalle.data;
 	const cerrada = alerta.estado === "cerrada" || alerta.estado === "descartada";
 	const escalada = alerta.estado === "escalada";
-	// Una alerta escalada salio del alcance del encargado a proposito: desde ese
-	// momento la resuelve el comite de etica.
-	const puedeDecidir = escalada ? esComite : esEncargado;
+	// An escalated alerta left the encargado's reach deliberately: from that point
+	// the comité de ética resolves it.
+	const canDecide = escalada ? isComite : isEncargado;
 
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
@@ -300,7 +300,7 @@ function RouteComponent() {
 					</p>
 				</div>
 
-				{esAuditor && (
+				{isAuditor && (
 					<div className="rounded-lg border border-dashed p-4">
 						<p className="text-muted-foreground text-sm">
 							Sesión de auditoría: acceso de sólo lectura. El evaluador del
@@ -310,7 +310,7 @@ function RouteComponent() {
 					</div>
 				)}
 
-				{!cerrada && puedeDecidir && (
+				{!cerrada && canDecide && (
 					<div className="space-y-4 rounded-lg border p-4">
 						{alerta.estado === "abierta" && (
 							<Button
@@ -400,7 +400,7 @@ function RouteComponent() {
 					</div>
 				)}
 
-				{!cerrada && !puedeDecidir && !esAuditor && (
+				{!cerrada && !canDecide && !isAuditor && (
 					<div className="rounded-lg border border-dashed p-4">
 						<p className="text-sm">
 							{escalada

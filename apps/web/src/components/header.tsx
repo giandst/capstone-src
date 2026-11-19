@@ -5,14 +5,14 @@ import { RolTag } from "./mpd";
 import UserMenu from "./user-menu";
 
 export default function Header() {
-	const { rol, esEncargado } = useRol();
+	const { rol, isEncargado } = useRol();
 
 	// El auditor y el comite no ingieren archivos ni autoran controles: no se les
 	// ofrece la ruta. El servidor ademas la rechaza.
 	const links = [
 		{ to: "/dashboard", label: "Panel" },
 		{ to: "/alertas", label: "Alertas" },
-		...(esEncargado
+		...(isEncargado
 			? ([
 					{ to: "/controles", label: "Controles" },
 					{ to: "/ingesta", label: "Ingesta" },

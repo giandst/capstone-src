@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Prepara la base de demostración con alertas en estados variados, usando la API
-# real del ejecutable ya compilado. Nada se escribe a mano en la base: todo pasa
-# por los mismos caminos que usa una persona.
+# Prepares the demo database with alertas in varied estados, through the compiled
+# executable's real API. Nothing is written to the database by hand: everything
+# goes through the same paths a person uses.
 #
-# Uso:  ./preparar-datos-demo.sh dist-portable
+# Usage:  ./preparar-datos-demo.sh dist-portable
 #
-# Deja la cola así:
-#   1,00 alta   ABIERTA        <- la del recorrido en vivo
-#   0,85 alta   ESCALADA       con caso abierto
-#   0,85 alta   CERRADA        con justificación
+# Leaves the queue like this:
+#   1,00 alta   ABIERTA        <- the one walked through live
+#   0,85 alta   ESCALADA       with a caso opened
+#   0,85 alta   CERRADA        with justificación
 #   0,65 media  EN REVISIÓN
-#   0,55 media  DESCARTADA     con justificación
+#   0,55 media  DESCARTADA     with justificación
 set -euo pipefail
 cd "$(dirname "$0")"
 RAIZ="$(pwd)"
@@ -37,7 +37,7 @@ curl -sf -o /dev/null "$BASE/salud" || { echo "el ejecutable no arrancó"; exit 
 
 api() { curl -s -b "$COOKIES" -H 'Content-Type: application/json' "$@"; }
 
-# Los tres usuarios de la demostración, uno por rol.
+# The three demo users, one per rol.
 alta() {
   curl -s -o /dev/null -X POST "$BASE/api/auth/sign-up/email" -H 'Content-Type: application/json' \
     -d "{\"name\":\"$2\",\"email\":\"$1\",\"password\":\"demo1234\"}" || true
@@ -46,8 +46,8 @@ alta "a@a.cl" "Encargada de Cumplimiento"
 alta "b@b.cl" "Comité de Ética"
 alta "c@c.cl" "Auditor Externo"
 
-# El rol se asigna directamente en la base: no hay pantalla de administración de
-# usuarios en esta iteración y crearla no aporta al argumento del prototipo.
+# The rol is written straight to the database: this iteration has no user
+# administration screen and building one adds nothing to the prototype.
 DB_DEMO="$(pwd)/datos/mpd.db"
 cd "$RAIZ"
 DATABASE_URL="file:$DB_DEMO" bun run packages/db/src/seed/roles.ts
@@ -57,7 +57,7 @@ curl -s -c "$COOKIES" -o /dev/null -X POST "$BASE/api/auth/sign-in/email" \
   -H 'Content-Type: application/json' \
   -d '{"email":"a@a.cl","password":"demo1234"}'
 
-# Ingesta del archivo de compras
+# Ingesta of the compras file
 python3 - <<'PY' > /tmp/carga-demo.json
 import json
 csv = open("datos/compras-demo-v1.csv", encoding="utf-8").read()
@@ -66,7 +66,7 @@ PY
 api -X POST "$BASE/trpc/mpd.ingesta.subir" --data @/tmp/carga-demo.json \
   | python3 -c "import json,sys;r=json.load(sys.stdin)['result']['data'];print(f\"  ingesta: {r['filasAceptadas']} compras, {r['alertasCreadas']} alertas\")"
 
-# Las alertas, de mayor a menor score
+# The alertas, highest score first
 api "$BASE/trpc/mpd.alertas.listar" | python3 -c "
 import json,sys
 rows = json.load(sys.stdin)['result']['data']
@@ -80,20 +80,20 @@ revisar() {
     -d "{\"alertaId\":\"$1\",\"accion\":\"$2\"$3}" >/dev/null
 }
 
-# [0] la de mayor score queda ABIERTA: es la del recorrido en vivo.
+# [0] the highest score stays ABIERTA: that is the one walked through live.
 
-# [1] escalada, con caso abierto
+# [1] escalada, with a caso opened
 api -X POST "$BASE/trpc/mpd.casos.crear" -d "{\"alertaId\":\"${IDS[1]}\",\"resumen\":\"Tres adjudicaciones consecutivas sin competencia a un proveedor constituido dias antes y vinculado por apellido al solicitante. Se deriva al comite de etica.\"}" >/dev/null
 revisar "${IDS[1]}" "escalar" ",\"justificacion\":\"Los indicios concurrentes ameritan investigacion formal. Se abre caso y se deriva al comite de etica.\""
 
-# [2] cerrada con justificacion
+# [2] cerrada with justificación
 revisar "${IDS[2]}" "revisar" ""
 revisar "${IDS[2]}" "cerrar" ",\"justificacion\":\"Revisada con el area de abastecimiento. La adjudicacion directa estaba autorizada por convenio marco vigente y el vinculo de apellido es homonimia sin relacion. Se cierra sin merito.\""
 
-# [3] en revision
+# [3] en revisión
 revisar "${IDS[3]}" "revisar" ""
 
-# [4] descartada con justificacion
+# [4] descartada with justificación
 revisar "${IDS[4]}" "descartar" ",\"justificacion\":\"Proveedor unico certificado en el pais para el servicio. La ausencia de competencia es estructural del mercado y no una preferencia del solicitante.\""
 
 echo "  estados aplicados"
