@@ -69,7 +69,11 @@ cat <<GUION
   APT122 — Grupo 7
 
   Abrir en el navegador:  http://localhost:${PUERTO}
-  Credenciales:           a@a.cl  /  demo1234
+
+  Tres roles, misma contraseña (demo1234):
+    a@a.cl   Encargado de cumplimiento  — revisa, cierra, ingiere, autora controles
+    b@b.cl   Comité de ética            — resuelve sólo lo escalado
+    c@c.cl   Auditor externo            — sólo lectura, incluida la traza
 
   Archivo para la demostración:
     datos/compras-demo-v1.csv

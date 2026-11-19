@@ -13,6 +13,7 @@ import {
 	formatearFecha,
 	formatearMonto,
 } from "@/components/mpd";
+import { useRol } from "@/lib/rol";
 import { queryClient, trpc } from "@/utils/trpc";
 
 export const Route = createFileRoute("/_auth/alertas/$id")({
@@ -29,6 +30,7 @@ function RouteComponent() {
 		enabled: Boolean(detalle.data?.alerta.controlCodigo),
 	});
 
+	const { esAuditor, esComite, esEncargado } = useRol();
 	const [justificacion, setJustificacion] = useState("");
 	const [resumen, setResumen] = useState("");
 
@@ -64,6 +66,10 @@ function RouteComponent() {
 	const { alerta, evento, solicitante, breakdown, revisiones, casos } =
 		detalle.data;
 	const cerrada = alerta.estado === "cerrada" || alerta.estado === "descartada";
+	const escalada = alerta.estado === "escalada";
+	// Una alerta escalada salio del alcance del encargado a proposito: desde ese
+	// momento la resuelve el comite de etica.
+	const puedeDecidir = escalada ? esComite : esEncargado;
 
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
@@ -294,7 +300,17 @@ function RouteComponent() {
 					</p>
 				</div>
 
-				{!cerrada && (
+				{esAuditor && (
+					<div className="rounded-lg border border-dashed p-4">
+						<p className="text-muted-foreground text-sm">
+							Sesión de auditoría: acceso de sólo lectura. El evaluador del
+							modelo no altera lo que evalúa, de modo que su revisión es
+							independiente.
+						</p>
+					</div>
+				)}
+
+				{!cerrada && puedeDecidir && (
 					<div className="space-y-4 rounded-lg border p-4">
 						{alerta.estado === "abierta" && (
 							<Button
@@ -381,6 +397,16 @@ function RouteComponent() {
 								Abrir caso
 							</Button>
 						</div>
+					</div>
+				)}
+
+				{!cerrada && !puedeDecidir && !esAuditor && (
+					<div className="rounded-lg border border-dashed p-4">
+						<p className="text-sm">
+							{escalada
+								? "Esta alerta fue escalada: la resuelve el comité de ética. La separación existe para el caso en que el encargado de cumplimiento no puede decidir de forma independiente."
+								: "Esta alerta la trabaja el encargado de cumplimiento. El comité de ética interviene sobre las alertas escaladas."}
+						</p>
 					</div>
 				)}
 

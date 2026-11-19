@@ -2,8 +2,8 @@ import { Button } from "@capstone-src/ui/components/button";
 import { Input } from "@capstone-src/ui/components/input";
 import { Label } from "@capstone-src/ui/components/label";
 import { useForm } from "@tanstack/react-form";
-import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { toast } from "sonner";
 import z from "zod";
 
@@ -49,7 +49,9 @@ export default function SignInForm({
 		validators: {
 			onSubmit: z.object({
 				email: z.email("Correo electrónico inválido"),
-				password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+				password: z
+					.string()
+					.min(8, "La contraseña debe tener al menos 8 caracteres"),
 			}),
 		},
 	});

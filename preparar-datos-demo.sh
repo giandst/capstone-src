@@ -13,6 +13,7 @@
 #   0,55 media  DESCARTADA     con justificación
 set -euo pipefail
 cd "$(dirname "$0")"
+RAIZ="$(pwd)"
 
 PAQUETE="${1:-dist-portable}"
 PUERTO=3999
@@ -36,9 +37,22 @@ curl -sf -o /dev/null "$BASE/salud" || { echo "el ejecutable no arrancó"; exit 
 
 api() { curl -s -b "$COOKIES" -H 'Content-Type: application/json' "$@"; }
 
-# Usuario de demostración
-curl -s -o /dev/null -X POST "$BASE/api/auth/sign-up/email" -H 'Content-Type: application/json' \
-  -d '{"name":"Encargada de Cumplimiento","email":"a@a.cl","password":"demo1234"}' || true
+# Los tres usuarios de la demostración, uno por rol.
+alta() {
+  curl -s -o /dev/null -X POST "$BASE/api/auth/sign-up/email" -H 'Content-Type: application/json' \
+    -d "{\"name\":\"$2\",\"email\":\"$1\",\"password\":\"demo1234\"}" || true
+}
+alta "a@a.cl" "Encargada de Cumplimiento"
+alta "b@b.cl" "Comité de Ética"
+alta "c@c.cl" "Auditor Externo"
+
+# El rol se asigna directamente en la base: no hay pantalla de administración de
+# usuarios en esta iteración y crearla no aporta al argumento del prototipo.
+DB_DEMO="$(pwd)/datos/mpd.db"
+cd "$RAIZ"
+DATABASE_URL="file:$DB_DEMO" bun run packages/db/src/seed/roles.ts
+cd "$RAIZ/$PAQUETE"
+
 curl -s -c "$COOKIES" -o /dev/null -X POST "$BASE/api/auth/sign-in/email" \
   -H 'Content-Type: application/json' \
   -d '{"email":"a@a.cl","password":"demo1234"}'

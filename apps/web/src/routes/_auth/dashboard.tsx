@@ -112,7 +112,10 @@ function RouteComponent() {
 
 					<dl className="space-y-1 border-t pt-3 text-sm">
 						<Linea etiqueta="Alertas emitidas" valor={filas.length} />
-						<Linea etiqueta="Resueltas con justificación" valor={cerradas.length} />
+						<Linea
+							etiqueta="Resueltas con justificación"
+							valor={cerradas.length}
+						/>
 						<Linea
 							etiqueta="Monto de compras alertadas"
 							valor={formatearMonto(expuesto)}
@@ -124,7 +127,8 @@ function RouteComponent() {
 					<h2 className="font-medium">Lo que más amerita revisión</h2>
 					{abiertas.length === 0 && enRevision.length === 0 ? (
 						<p className="text-muted-foreground text-sm">
-							Sin alertas pendientes. Carga un archivo de compras para generarlas.
+							Sin alertas pendientes. Carga un archivo de compras para
+							generarlas.
 						</p>
 					) : (
 						<ul className="space-y-2 text-sm">
@@ -132,7 +136,10 @@ function RouteComponent() {
 								.sort((a, b) => b.score - a.score)
 								.slice(0, 4)
 								.map((a) => (
-									<li key={a.id} className="flex items-center justify-between gap-2">
+									<li
+										key={a.id}
+										className="flex items-center justify-between gap-2"
+									>
 										<div className="flex items-center gap-2">
 											<span className="font-medium tabular-nums">
 												{a.score.toFixed(2)}

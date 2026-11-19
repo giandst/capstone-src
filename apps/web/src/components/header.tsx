@@ -1,14 +1,23 @@
 import { Link } from "@tanstack/react-router";
-
+import { useRol } from "@/lib/rol";
 import { ModeToggle } from "./mode-toggle";
+import { RolTag } from "./mpd";
 import UserMenu from "./user-menu";
 
 export default function Header() {
+	const { rol, esEncargado } = useRol();
+
+	// El auditor y el comite no ingieren archivos ni autoran controles: no se les
+	// ofrece la ruta. El servidor ademas la rechaza.
 	const links = [
 		{ to: "/dashboard", label: "Panel" },
 		{ to: "/alertas", label: "Alertas" },
-		{ to: "/controles", label: "Controles" },
-		{ to: "/ingesta", label: "Ingesta" },
+		...(esEncargado
+			? ([
+					{ to: "/controles", label: "Controles" },
+					{ to: "/ingesta", label: "Ingesta" },
+				] as const)
+			: []),
 	] as const;
 
 	return (
@@ -24,6 +33,7 @@ export default function Header() {
 					})}
 				</nav>
 				<div className="flex items-center gap-2">
+					{rol && <RolTag rol={rol} />}
 					<ModeToggle />
 					<UserMenu />
 				</div>

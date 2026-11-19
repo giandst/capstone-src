@@ -74,3 +74,29 @@ export function formatearFecha(valor: Date | string | number | null): string {
 		day: "numeric",
 	});
 }
+
+export const ROLES_ETIQUETA: Record<string, string> = {
+	encargado: "Encargado de cumplimiento",
+	comite: "Comité de ética",
+	auditor: "Auditor externo",
+};
+
+const CLASES_ROL: Record<string, string> = {
+	encargado: "bg-blue-500/10 text-blue-700 ring-blue-600/30 dark:text-blue-400",
+	comite:
+		"bg-orange-500/10 text-orange-700 ring-orange-600/30 dark:text-orange-400",
+	auditor:
+		"bg-slate-500/10 text-slate-700 ring-slate-600/30 dark:text-slate-400",
+};
+
+export function RolTag({ rol }: { rol: string }) {
+	return (
+		<span
+			className={`inline-flex items-center rounded-full px-2 py-0.5 font-medium text-xs ring-1 ring-inset ${
+				CLASES_ROL[rol] ?? CLASES_ROL.auditor
+			}`}
+		>
+			{ROLES_ETIQUETA[rol] ?? rol}
+		</span>
+	);
+}

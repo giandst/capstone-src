@@ -18,7 +18,13 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { protectedProcedure, router } from "../index";
+import {
+	comiteProcedure,
+	encargadoProcedure,
+	lecturaProcedure,
+	operativoProcedure,
+	router,
+} from "../index";
 import { codigosRegistrados } from "../motor/senales";
 import { evaluarControlSobreTodo, evaluarEventos } from "../mpd/evaluacion";
 import { ingerirCompras } from "../mpd/ingesta";
@@ -107,7 +113,7 @@ function validarDefinicion(input: z.infer<typeof entradaControl>) {
 
 export const mpdRouter = router({
 	ingesta: router({
-		subir: protectedProcedure
+		subir: encargadoProcedure
 			.input(
 				z.object({
 					nombreArchivo: z.string().min(1),
@@ -125,7 +131,7 @@ export const mpdRouter = router({
 				return { ...ingesta, ...evaluacion };
 			}),
 
-		lotes: protectedProcedure.query(() =>
+		lotes: lecturaProcedure.query(() =>
 			db
 				.select()
 				.from(loteIngesta)
@@ -136,7 +142,7 @@ export const mpdRouter = router({
 
 	alertas: router({
 		/** The queue the encargado de cumplimiento works from. */
-		listar: protectedProcedure
+		listar: lecturaProcedure
 			.input(
 				z
 					.object({
@@ -190,7 +196,7 @@ export const mpdRouter = router({
 		 * The alerta as it was decided: the persisted breakdown, plus the ficha rendered
 		 * from the frozen snapshot of the definition that actually ran.
 		 */
-		detalle: protectedProcedure
+		detalle: lecturaProcedure
 			.input(z.object({ id: z.string().min(1) }))
 			.query(async ({ input }) => {
 				const cabecera = await db
@@ -223,7 +229,10 @@ export const mpdRouter = router({
 
 				const fila = cabecera[0];
 				if (!fila) {
-					throw new TRPCError({ code: "NOT_FOUND", message: "Alerta no encontrada" });
+					throw new TRPCError({
+						code: "NOT_FOUND",
+						message: "Alerta no encontrada",
+					});
 				}
 
 				const eventoFila = await db
@@ -295,7 +304,7 @@ export const mpdRouter = router({
 		 * The flujo del encargado. A human always decides: the system records the decision,
 		 * it never determines anything by itself.
 		 */
-		revisar: protectedProcedure
+		revisar: operativoProcedure
 			.input(
 				z.object({
 					alertaId: z.string().min(1),
@@ -318,6 +327,37 @@ export const mpdRouter = router({
 					throw new TRPCError({
 						code: "BAD_REQUEST",
 						message: `La accion "${input.accion}" exige una justificacion escrita.`,
+					});
+				}
+
+				// Independencia. Una alerta escalada salio del alcance del encargado de
+				// cumplimiento a proposito: el caso tipico es una alerta sobre la persona
+				// de la que depende, donde no puede resolver sin conflicto de interes.
+				// Desde ese momento solo el comite de etica la cierra o la descarta.
+				const esCierre =
+					input.accion === "cerrar" || input.accion === "descartar";
+				if (
+					existente.estado === "escalada" &&
+					esCierre &&
+					ctx.rol !== "comite"
+				) {
+					throw new TRPCError({
+						code: "FORBIDDEN",
+						message:
+							"Esta alerta fue escalada: solo el comité de ética puede resolverla. " +
+							"La separación existe para el caso en que el encargado de cumplimiento " +
+							"no puede decidir de forma independiente.",
+					});
+				}
+
+				// El comite interviene sobre lo escalado; la revision corriente es del
+				// encargado de cumplimiento.
+				if (ctx.rol === "comite" && existente.estado !== "escalada") {
+					throw new TRPCError({
+						code: "FORBIDDEN",
+						message:
+							"El comité de ética resuelve alertas escaladas. Esta alerta está " +
+							`en estado "${existente.estado}" y la trabaja el encargado de cumplimiento.`,
 					});
 				}
 
@@ -352,7 +392,7 @@ export const mpdRouter = router({
 
 	casos: router({
 		/** Promotion to caso: the escalation an alerta earns when the encargado judges it real. */
-		crear: protectedProcedure
+		crear: operativoProcedure
 			.input(
 				z.object({
 					alertaId: z.string().min(1),
@@ -380,7 +420,10 @@ export const mpdRouter = router({
 
 				const origen = existente[0];
 				if (!origen) {
-					throw new TRPCError({ code: "NOT_FOUND", message: "Alerta no encontrada" });
+					throw new TRPCError({
+						code: "NOT_FOUND",
+						message: "Alerta no encontrada",
+					});
 				}
 
 				const casoId = crypto.randomUUID();
@@ -395,7 +438,7 @@ export const mpdRouter = router({
 				return { casoId };
 			}),
 
-		listar: protectedProcedure.query(() =>
+		listar: lecturaProcedure.query(() =>
 			db
 				.select({
 					id: caso.id,
@@ -415,7 +458,7 @@ export const mpdRouter = router({
 	controles: router({
 		/** The senal library the authoring form picks from. Only codigos the engine can
 		 *  actually execute are offered. */
-		catalogoSenales: protectedProcedure.query(async () => {
+		catalogoSenales: lecturaProcedure.query(async () => {
 			const registrados = new Set(codigosRegistrados());
 			const filas = await db.select().from(senal).orderBy(asc(senal.nombre));
 			return filas
@@ -423,7 +466,7 @@ export const mpdRouter = router({
 				.map((f) => ({ ...f, ejecutable: true }));
 		}),
 
-		crear: protectedProcedure
+		crear: encargadoProcedure
 			.input(entradaControl)
 			.mutation(async ({ ctx, input }) => {
 				validarDefinicion(input);
@@ -470,7 +513,7 @@ export const mpdRouter = router({
 
 		/** Editing bumps the version, so prior alertas keep naming the definition that
 		 *  actually produced them and a re-run adds alertas instead of replacing them. */
-		actualizar: protectedProcedure
+		actualizar: encargadoProcedure
 			.input(entradaControl.extend({ id: z.string().min(1) }))
 			.mutation(async ({ input }) => {
 				validarDefinicion(input);
@@ -518,11 +561,11 @@ export const mpdRouter = router({
 
 		/** Re-runs one control over every ingested evento of its type. This is what makes
 		 *  "author a control and watch a new caso appear" true without re-uploading. */
-		reevaluar: protectedProcedure
+		reevaluar: encargadoProcedure
 			.input(z.object({ controlId: z.string().min(1) }))
 			.mutation(({ input }) => evaluarControlSobreTodo(input.controlId)),
 
-		listar: protectedProcedure.query(() =>
+		listar: lecturaProcedure.query(() =>
 			db.select().from(control).orderBy(asc(control.codigo)),
 		),
 
@@ -531,7 +574,7 @@ export const mpdRouter = router({
 		 * definition the engine executes. One artifact, two renderings; a second
 		 * representation of a control anywhere in the system would be a defect.
 		 */
-		ficha: protectedProcedure
+		ficha: lecturaProcedure
 			.input(z.object({ codigo: z.string().min(1) }))
 			.query(async ({ input }) => {
 				const fila = await db.query.control.findFirst({

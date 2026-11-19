@@ -49,7 +49,9 @@ export function puntuar(
 			codigo: compuesta.codigo,
 			disparo: resultado.disparo,
 			peso: compuesta.peso,
-			contribucion: resultado.disparo ? redondear(compuesta.peso / pesoTotal) : 0,
+			contribucion: resultado.disparo
+				? redondear(compuesta.peso / pesoTotal)
+				: 0,
 			detalle: resultado.detalle,
 			datos: resultado.datos,
 		};

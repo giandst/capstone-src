@@ -118,7 +118,11 @@ cat <<GUION
   APT122 — Grupo 7
 
   Abrir en el navegador:  http://localhost:${PUERTO}
-  Credenciales:           a@a.cl  /  demo1234
+
+  Tres roles, misma contraseña (demo1234):
+    a@a.cl   Encargado de cumplimiento  — revisa, cierra, ingiere, autora controles
+    b@b.cl   Comité de ética            — resuelve sólo lo escalado
+    c@c.cl   Auditor externo            — sólo lectura, incluida la traza
 
   Archivo para la demostración:
     datos/compras-demo-v1.csv
@@ -140,7 +144,20 @@ APT122 — Grupo 7 · Ingeniería en Informática
 CÓMO EJECUTARLA
   ./INICIAR.sh
   Luego abrir http://localhost:3000 en el navegador.
-  Credenciales: a@a.cl / demo1234
+
+LOS TRES ROLES (contraseña demo1234 en los tres)
+  a@a.cl  Encargado de cumplimiento
+          Revisa la cola, descarta, escala, cierra con justificación,
+          ingiere archivos y autora controles.
+  b@b.cl  Comité de ética
+          Resuelve únicamente las alertas escaladas. No ingiere ni autora
+          controles. Existe por el problema de independencia: el encargado
+          no puede cerrar una alerta sobre la persona de la que depende.
+  c@c.cl  Auditor externo
+          Sólo lectura de todo, incluida la traza de evidencia. No puede
+          alterar nada: un evaluador que modifica lo que evalúa no es
+          independiente. La Ley 20.393 art. 4, reformado por la Ley 21.595,
+          exige evaluaciones periódicas por terceros independientes.
 
   Si el puerto 3000 está ocupado:  PUERTO=4000 ./INICIAR.sh
 

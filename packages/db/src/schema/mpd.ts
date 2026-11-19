@@ -354,3 +354,30 @@ export const revisionRelations = relations(revision, ({ one }) => ({
 	alerta: one(alerta, { fields: [revision.alertaId], references: [alerta.id] }),
 	actor: one(user, { fields: [revision.actorId], references: [user.id] }),
 }));
+
+// ---------------------------------------------------------------------------
+// Roles. Tabla aparte y no una columna en `user`, porque ese esquema lo maneja
+// Better-Auth y conviene no mezclar lo del dominio con lo de la autenticacion.
+//
+// Los tres roles salen de la derivacion, no de una invencion:
+//   encargado — el usuario principal del modelo (Ley 20.393 art. 4 letra a)
+//   auditor   — evaluacion por un tercero independiente, que el art. 4 reformado
+//               por la Ley 21.595 convierte en exigencia y no en figura opcional
+//   comite    — resuelve lo escalado, que es la respuesta al problema de
+//               independencia: el encargado no puede cerrar una alerta sobre la
+//               persona de la que depende
+// ---------------------------------------------------------------------------
+
+export const ROLES = ["encargado", "auditor", "comite"] as const;
+
+export const perfil = sqliteTable("perfil", {
+	userId: text("user_id")
+		.primaryKey()
+		.references(() => user.id, { onDelete: "cascade" }),
+	rol: text("rol", { enum: ROLES }).notNull(),
+	createdAt: createdAt(),
+});
+
+export const perfilRelations = relations(perfil, ({ one }) => ({
+	usuario: one(user, { fields: [perfil.userId], references: [user.id] }),
+}));
