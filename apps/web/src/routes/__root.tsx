@@ -24,11 +24,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 	head: () => ({
 		meta: [
 			{
-				title: "capstone-src",
+				title: "Plataforma MPD",
 			},
 			{
 				name: "description",
-				content: "capstone-src is a web application",
+				content: "Plataforma de apoyo al Modelo de Prevención del Delito",
 			},
 		],
 		links: [

@@ -9,7 +9,8 @@ export const Route = createFileRoute("/login")({
 });
 
 function RouteComponent() {
-	const [showSignIn, setShowSignIn] = useState(false);
+	// Arranca en ingreso: registrarse es el caso excepcional, no el habitual.
+	const [showSignIn, setShowSignIn] = useState(true);
 
 	return showSignIn ? (
 		<SignInForm onSwitchToSignUp={() => setShowSignIn(false)} />

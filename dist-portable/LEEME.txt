@@ -1,0 +1,37 @@
+PLATAFORMA DE APOYO AL MODELO DE PREVENCIÓN DEL DELITO
+APT122 — Grupo 7 · Ingeniería en Informática
+
+CÓMO EJECUTARLA
+  ./INICIAR.sh
+  Luego abrir http://localhost:3000 en el navegador.
+  Credenciales: a@a.cl / demo1234
+
+  Si el puerto 3000 está ocupado:  PUERTO=4000 ./INICIAR.sh
+
+QUÉ CONTIENE
+  plataforma-mpd   ejecutable único: API e interfaz en un proceso
+  web/             interfaz ya construida
+  datos/mpd.db     base de datos con el catálogo de señales sembrado
+  datos/compras-demo-v1.csv   archivo de compras para la demostración
+
+NO REQUIERE
+  Instalar Bun, Node, Docker ni el repositorio de código.
+  Tampoco requiere conexión a internet: funciona sin red.
+
+RECORRIDO SUGERIDO
+  1. Alertas: la cola parte vacía.
+  2. Ingesta: cargar datos/compras-demo-v1.csv
+     Resultado: 34 compras, 5 alertas.
+  3. Abrir la alerta de puntaje 1,00: muestra qué señal disparó, cuánto
+     aportó cada una, y la ficha del control que la produjo.
+  4. Tomar en revisión, abrir caso y cerrar con justificación.
+     Cerrar sin justificación es rechazado por el sistema.
+  5. Controles > Nuevo control: crear un control sin escribir código
+     (código frac-compras-01, sólo la señal Fraccionamiento con peso 1,
+     umbrales 0,5 / 0,5 / 0,8), guardar y pulsar Reevaluar.
+     Aparece una alerta sobre una compra que el control sembrado
+     puntuaba 0,15 y dejaba en silencio.
+
+PARA EMPEZAR DE NUEVO
+  Borrar datos/mpd.db y volver a generar el paquete, o pedir una copia
+  limpia de la base al equipo.

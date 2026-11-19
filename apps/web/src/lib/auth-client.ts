@@ -13,9 +13,13 @@ function getServerUrl(url: string) {
 			: processEnv.SERVER_URL;
 	}
 
+	// La comprobacion va sobre el valor original: normalizar "/" lo deja en cadena
+	// vacia, que ya no empieza con "/" y se devolvia como si fuera absoluta. De ahi
+	// salia un `new URL(..., "")` que lanzaba al cargar el modulo.
+	const esRelativa = url.startsWith("/");
 	const normalized = url.endsWith("/") ? url.slice(0, -1) : url;
 
-	if (!normalized.startsWith("/")) {
+	if (!esRelativa) {
 		return normalized;
 	}
 

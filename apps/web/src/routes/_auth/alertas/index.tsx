@@ -21,8 +21,8 @@ function RouteComponent() {
 			<header className="space-y-1">
 				<h1 className="font-semibold text-2xl">Cola de alertas</h1>
 				<p className="text-muted-foreground text-sm">
-					Ordenadas por score descendente. Toda decisión la toma una persona: el
-					sistema prioriza la revisión, no determina nada.
+					Ordenadas por puntaje. Abre una alerta para ver qué señales la
+					levantaron y resolverla.
 				</p>
 			</header>
 

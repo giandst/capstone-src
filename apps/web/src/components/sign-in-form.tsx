@@ -2,6 +2,7 @@ import { Button } from "@capstone-src/ui/components/button";
 import { Input } from "@capstone-src/ui/components/input";
 import { Label } from "@capstone-src/ui/components/label";
 import { useForm } from "@tanstack/react-form";
+import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import z from "zod";
@@ -19,6 +20,7 @@ export default function SignInForm({
 		from: "/",
 	});
 	const { isPending } = authClient.useSession();
+	const [entrando, setEntrando] = useState(false);
 
 	const form = useForm({
 		defaultValues: {
@@ -36,7 +38,7 @@ export default function SignInForm({
 						navigate({
 							to: "/dashboard",
 						});
-						toast.success("Sign in successful");
+						toast.success("Sesión iniciada");
 					},
 					onError: (error) => {
 						toast.error(error.error.message || error.error.statusText);
@@ -46,8 +48,8 @@ export default function SignInForm({
 		},
 		validators: {
 			onSubmit: z.object({
-				email: z.email("Invalid email address"),
-				password: z.string().min(8, "Password must be at least 8 characters"),
+				email: z.email("Correo electrónico inválido"),
+				password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
 			}),
 		},
 	});
@@ -58,7 +60,10 @@ export default function SignInForm({
 
 	return (
 		<div className="mx-auto mt-10 w-full max-w-md p-6">
-			<h1 className="mb-6 text-center font-bold text-3xl">Welcome Back</h1>
+			<h1 className="mb-2 text-center font-bold text-3xl">Plataforma MPD</h1>
+			<p className="mb-6 text-center text-muted-foreground text-sm">
+				Modelo de Prevención del Delito
+			</p>
 
 			<form
 				onSubmit={(e) => {
@@ -72,7 +77,7 @@ export default function SignInForm({
 					<form.Field name="email">
 						{(field) => (
 							<div className="space-y-2">
-								<Label htmlFor={field.name}>Email</Label>
+								<Label htmlFor={field.name}>Correo electrónico</Label>
 								<Input
 									id={field.name}
 									name={field.name}
@@ -95,7 +100,7 @@ export default function SignInForm({
 					<form.Field name="password">
 						{(field) => (
 							<div className="space-y-2">
-								<Label htmlFor={field.name}>Password</Label>
+								<Label htmlFor={field.name}>Contraseña</Label>
 								<Input
 									id={field.name}
 									name={field.name}
@@ -126,11 +131,38 @@ export default function SignInForm({
 							className="w-full"
 							disabled={!canSubmit || isSubmitting}
 						>
-							{isSubmitting ? "Submitting..." : "Sign In"}
+							{isSubmitting ? "Ingresando…" : "Ingresar"}
 						</Button>
 					)}
 				</form.Subscribe>
 			</form>
+
+			<div className="mt-6 border-t pt-4">
+				<Button
+					type="button"
+					variant="outline"
+					className="w-full"
+					disabled={entrando}
+					onClick={async () => {
+						setEntrando(true);
+						await authClient.signIn.email(
+							{ email: "a@a.cl", password: "demo1234" },
+							{
+								onSuccess: () => navigate({ to: "/alertas" }),
+								onError: (error) => {
+									setEntrando(false);
+									toast.error(error.error.message || error.error.statusText);
+								},
+							},
+						);
+					}}
+				>
+					{entrando ? "Ingresando…" : "Entrar a la demostración"}
+				</Button>
+				<p className="mt-2 text-center text-muted-foreground text-xs">
+					Acceso directo con el usuario de demostración.
+				</p>
+			</div>
 
 			<div className="mt-4 text-center">
 				<Button

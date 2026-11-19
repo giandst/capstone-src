@@ -45,9 +45,10 @@ export function parseCsv(texto: string): Array<Record<string, string>> {
 	}
 
 	const noVacias = filas.filter((f) => f.some((v) => v.trim().length > 0));
-	if (noVacias.length === 0) return [];
+	const primera = noVacias[0];
+	if (!primera) return [];
 
-	const cabeceras = noVacias[0].map((h) => h.trim());
+	const cabeceras = primera.map((h) => h.trim());
 	return noVacias
 		.slice(1)
 		.map((f) =>

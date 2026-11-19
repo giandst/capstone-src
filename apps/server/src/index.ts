@@ -4,6 +4,7 @@ import { auth } from "@capstone-src/auth";
 import { env } from "@capstone-src/env/server";
 import { trpcServer } from "@hono/trpc-server";
 import { Hono } from "hono";
+import { serveStatic } from "hono/bun";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
@@ -32,8 +33,22 @@ app.use(
 	}),
 );
 
-app.get("/", (c) => {
-	return c.text("OK");
-});
+app.get("/salud", (c) => c.text("OK"));
+
+// Modo portable: cuando WEB_DIR apunta a la web ya construida, este proceso la
+// sirve además de la API. Un solo puerto y un solo ejecutable, sin repositorio ni
+// servidor de desarrollo. Sin la variable, el comportamiento no cambia.
+const WEB_DIR = process.env.WEB_DIR;
+
+if (WEB_DIR) {
+	app.use("/assets/*", serveStatic({ root: WEB_DIR }));
+	app.get("/favicon.ico", serveStatic({ root: WEB_DIR, path: "favicon.ico" }));
+
+	// La aplicación enruta en el cliente: cualquier ruta que no sea API ni activo
+	// devuelve el index para que el router del navegador resuelva.
+	app.get("*", serveStatic({ root: WEB_DIR, path: "index.html" }));
+} else {
+	app.get("/", (c) => c.text("OK"));
+}
 
 export default app;

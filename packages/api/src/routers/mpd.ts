@@ -222,6 +222,9 @@ export const mpdRouter = router({
 				}
 
 				const fila = cabecera[0];
+				if (!fila) {
+					throw new TRPCError({ code: "NOT_FOUND", message: "Alerta no encontrada" });
+				}
 
 				const eventoFila = await db
 					.select({
@@ -375,11 +378,16 @@ export const mpdRouter = router({
 					});
 				}
 
+				const origen = existente[0];
+				if (!origen) {
+					throw new TRPCError({ code: "NOT_FOUND", message: "Alerta no encontrada" });
+				}
+
 				const casoId = crypto.randomUUID();
 				await db.insert(caso).values({
 					id: casoId,
 					alertaId: input.alertaId,
-					delito: existente[0].delito,
+					delito: origen.delito,
 					resumen: input.resumen,
 					abiertoPor: ctx.session.user.id,
 				});
