@@ -75,8 +75,9 @@ cat <<GUION
     b@b.cl   Comité de ética            — resuelve sólo lo escalado
     c@c.cl   Auditor externo            — sólo lectura, incluida la traza
 
-  Archivo para la demostración:
-    datos/compras-demo-v1.csv
+  Archivos para la demostración:
+    datos/compras-demo-v1.csv   corrupción entre particulares
+    datos/pagos-demo-v1.csv     lavado de activos
 
   Ctrl+C para detener.
 ════════════════════════════════════════════════════════════════

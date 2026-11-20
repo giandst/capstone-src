@@ -26,10 +26,12 @@ const CATALOGO_SENALES = [
 		codigo: "fraccionamiento",
 		nombre: "Fraccionamiento",
 		descripcion:
-			"Varias compras al mismo proveedor, cada una justo bajo el umbral de aprobación, de modo que la elección se sustrajo al escrutinio del aprobador.",
+			"Varios eventos a la misma contraparte, cada uno justo bajo el umbral, de modo que la operación se sustrajo al escrutinio: del aprobador en una compra, del régimen de reporte en un pago.",
 		familia: "intrinseca" as const,
-		lee: "monto y fecha de las compras al mismo proveedor en una ventana móvil",
-		tipoEvento: "compra" as const,
+		lee: "monto y fecha de los eventos a la misma contraparte en una ventana móvil",
+		// Generic: reads only monto, fecha and counterparty, so it serves a control
+		// over compras and another over pagos with one implementation.
+		tipoEvento: null,
 	},
 	{
 		codigo: "proveedor_recientemente_constituido",
@@ -48,6 +50,15 @@ const CATALOGO_SENALES = [
 		familia: "relacional" as const,
 		lee: "razón social del proveedor contra los apellidos del solicitante",
 		tipoEvento: "compra" as const,
+	},
+	{
+		codigo: "pep_involucrado",
+		nombre: "PEP involucrado",
+		descripcion:
+			"La contraparte del pago está marcada como persona expuesta políticamente. Rastro de la operación a través de una contraparte cuya exposición es en sí misma razón para mirar dos veces.",
+		familia: "relacional" as const,
+		lee: "flag_PEP (columna de enriquecimiento del CSV)",
+		tipoEvento: "pago" as const,
 	},
 ];
 
@@ -77,6 +88,51 @@ const CONTROL_CEP = {
 	version: 1,
 };
 
+/**
+ * The second control, and the point of the architecture.
+ *
+ * It is bound to a different delito (lavado de activos, Ley 19.913 art. 27) over a
+ * different evento type (pago instead of compra), and it was added without
+ * touching the engine: these are rows. It composes `fraccionamiento` — the very
+ * same implementation the corrupcion entre particulares control uses — which is
+ * what turns "a new delito is configuration, not code" from a claim into
+ * something demonstrable.
+ *
+ * The two controles are independent by design: corrupcion entre particulares is
+ * not a delito base of art. 27, and the architectural argument never needed it
+ * to be (see derivacion-delitos.md §2.3).
+ */
+const CONTROL_LAVADO = {
+	id: "control-lav-pagos-01",
+	codigo: "lav-pagos-01",
+	nombre: "Fraccionamiento de pagos y contraparte expuesta",
+	descripcion:
+		"Detecta pagos fragmentados para mantenerlos bajo el umbral de reporte, y la operación a través de una contraparte políticamente expuesta, conforme a Ley 19.913 art. 27. No determina la existencia del delito: prioriza la revisión humana.",
+	delito: "lavado_de_activos" as const,
+	tipoEvento: "pago" as const,
+	umbralAlerta: 0.5,
+	umbralMedia: 0.5,
+	umbralAlta: 0.8,
+	parametros: {
+		// El umbral de reporte, no el de aprobación interna: el rastro de lavado
+		// está en mantenerse bajo el límite que obliga a informar.
+		umbralAprobacion: 10_000_000,
+		ventanaDias: 15,
+		proporcionMinima: 0.7,
+		minimoCompras: 3,
+	},
+	version: 1,
+};
+
+const PESOS_LAVADO: Array<{
+	senalCodigo: string;
+	peso: number;
+	orden: number;
+}> = [
+	{ senalCodigo: "fraccionamiento", peso: 0.6, orden: 1 },
+	{ senalCodigo: "pep_involucrado", peso: 0.4, orden: 2 },
+];
+
 const PESOS: Array<{ senalCodigo: string; peso: number; orden: number }> = [
 	{ senalCodigo: "adjudicacion_sin_competencia", peso: 0.35, orden: 1 },
 	{ senalCodigo: "proveedor_recientemente_constituido", peso: 0.3, orden: 2 },
@@ -93,26 +149,37 @@ export async function seedMpd() {
 			.onConflictDoUpdate({ target: senal.codigo, set: fila });
 	}
 
-	await db.insert(control).values(CONTROL_CEP).onConflictDoUpdate({
-		target: control.codigo,
-		set: CONTROL_CEP,
-	});
+	for (const definicion of [CONTROL_CEP, CONTROL_LAVADO]) {
+		await db
+			.insert(control)
+			.values(definicion)
+			.onConflictDoUpdate({ target: control.codigo, set: definicion });
+	}
 
-	for (const peso of PESOS) {
-		const fila = { controlId: CONTROL_CEP.id, ...peso };
+	const composiciones: Array<{
+		controlId: string;
+		senalCodigo: string;
+		peso: number;
+		orden: number;
+	}> = [
+		...PESOS.map((p) => ({ controlId: CONTROL_CEP.id, ...p })),
+		...PESOS_LAVADO.map((p) => ({ controlId: CONTROL_LAVADO.id, ...p })),
+	];
+
+	for (const fila of composiciones) {
 		await db
 			.insert(controlSenal)
 			.values(fila)
 			.onConflictDoUpdate({
 				target: [controlSenal.controlId, controlSenal.senalCodigo],
-				set: { peso: peso.peso, orden: peso.orden },
+				set: { peso: fila.peso, orden: fila.orden },
 			});
 	}
 
 	return {
 		senales: CATALOGO_SENALES.length,
-		controles: 1,
-		composiciones: PESOS.length,
+		controles: 2,
+		composiciones: composiciones.length,
 	};
 }
 

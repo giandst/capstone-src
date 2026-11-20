@@ -44,7 +44,7 @@ DATABASE_URL="file:$DB_ABS" bun run packages/db/src/seed/mpd.ts >/dev/null
 
 # 4. The demo CSV and the launcher.
 echo "[4/5] Copiando datos de demostración y lanzador..."
-cp datasets/demo/compras-demo-v1.csv "$SALIDA/datos/"
+cp datasets/demo/compras-demo-v1.csv datasets/demo/pagos-demo-v1.csv "$SALIDA/datos/"
 
 cat > "$SALIDA/INICIAR.sh" <<'LANZADOR'
 #!/usr/bin/env bash
@@ -124,8 +124,9 @@ cat <<GUION
     b@b.cl   Comité de ética            — resuelve sólo lo escalado
     c@c.cl   Auditor externo            — sólo lectura, incluida la traza
 
-  Archivo para la demostración:
-    datos/compras-demo-v1.csv
+  Archivos para la demostración:
+    datos/compras-demo-v1.csv   corrupción entre particulares
+    datos/pagos-demo-v1.csv     lavado de activos
 
   Ctrl+C para detener.
 ════════════════════════════════════════════════════════════════
@@ -165,7 +166,8 @@ QUÉ CONTIENE
   plataforma-mpd   ejecutable único: API e interfaz en un proceso
   web/             interfaz ya construida
   datos/mpd.db     base de datos con el catálogo de señales sembrado
-  datos/compras-demo-v1.csv   archivo de compras para la demostración
+  datos/compras-demo-v1.csv   compras, para el control de corrupción
+  datos/pagos-demo-v1.csv     pagos, para el control de lavado de activos
 
 NO REQUIERE
   Instalar Bun, Node, Docker ni el repositorio de código.

@@ -64,7 +64,16 @@ csv = open("datos/compras-demo-v1.csv", encoding="utf-8").read()
 json.dump({"nombreArchivo": "compras-demo-v1.csv", "contenido": csv}, open("/tmp/carga-demo.json", "w"))
 PY
 api -X POST "$BASE/trpc/mpd.ingesta.subir" --data @/tmp/carga-demo.json \
-  | python3 -c "import json,sys;r=json.load(sys.stdin)['result']['data'];print(f\"  ingesta: {r['filasAceptadas']} compras, {r['alertasCreadas']} alertas\")"
+  | python3 -c "import json,sys;r=json.load(sys.stdin)['result']['data'];print(f\"  ingesta compras: {r['filasAceptadas']} filas, {r['alertasCreadas']} alertas\")"
+
+# Pagos: el segundo delito sobre otro tipo de evento, con el mismo motor.
+python3 - <<'PY2' > /tmp/carga-pagos.json
+import json
+csv = open("datos/pagos-demo-v1.csv", encoding="utf-8").read()
+json.dump({"nombreArchivo": "pagos-demo-v1.csv", "contenido": csv, "tipo": "pago"}, open("/tmp/carga-pagos.json", "w"))
+PY2
+api -X POST "$BASE/trpc/mpd.ingesta.subir" --data @/tmp/carga-pagos.json \
+  | python3 -c "import json,sys;r=json.load(sys.stdin)['result']['data'];print(f\"  ingesta pagos:   {r['filasAceptadas']} filas, {r['alertasCreadas']} alertas\")"
 
 # The alertas, highest score first
 api "$BASE/trpc/mpd.alertas.listar" | python3 -c "
@@ -103,5 +112,5 @@ for r in json.load(sys.stdin)['result']['data']:
     print(f\"    {r['score']:.2f} {r['banda']:5} {r['estado']}\")"
 
 kill $SERVIDOR 2>/dev/null || true
-rm -f /tmp/carga-demo.json /tmp/ids-demo.txt
+rm -f /tmp/carga-demo.json /tmp/carga-pagos.json /tmp/ids-demo.txt
 echo "  base de demostracion lista"

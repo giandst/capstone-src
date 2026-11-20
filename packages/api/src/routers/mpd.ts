@@ -26,7 +26,7 @@ import {
 } from "../index";
 import { codigosRegistrados } from "../motor/senales";
 import { evaluarControlSobreTodo, evaluarEventos } from "../mpd/evaluacion";
-import { ingerirCompras } from "../mpd/ingesta";
+import { ingerirCompras, ingerirPagos } from "../mpd/ingesta";
 
 /** Actions that may not be taken without a written reason. Proceeding despite a warning
  *  is where liability lives, so the justificacion is required, not optional. */
@@ -117,10 +117,14 @@ export const mpdRouter = router({
 				z.object({
 					nombreArchivo: z.string().min(1),
 					contenido: z.string().min(1),
+					// Each evento type has its own column layout, so the caller says which
+					// one it is instead of the server guessing from the headers.
+					tipo: z.enum(["compra", "pago"]).default("compra"),
 				}),
 			)
 			.mutation(async ({ ctx, input }) => {
-				const ingesta = await ingerirCompras(
+				const ingerir = input.tipo === "pago" ? ingerirPagos : ingerirCompras;
+				const ingesta = await ingerir(
 					input.nombreArchivo,
 					input.contenido,
 					ctx.session.user.id,

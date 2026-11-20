@@ -45,3 +45,31 @@ Señales read data. Anything that leaves no data trace — cash, favours, rigged
 ## Design stance
 
 **Precision over recall.** A señal that fires too often is a defect, not a safety margin: alert fatigue trains the encargado to dismiss everything, and a system trained to be dismissed is a modelo de papel with better graphics.
+
+---
+
+## Segundo delito en ejecución (2026-11-20)
+
+El catálogo ya no sirve a un solo delito. `lav-pagos-01` está ligado a **lavado de
+activos** (Ley 19.913 art. 27) sobre eventos de tipo `pago`, y se agregó sin tocar
+el motor: es un conjunto de filas.
+
+| Señal | Lee | Delito(s) | Tipo de evento |
+|---|---|---|---|
+| `fraccionamiento` | monto, fecha y contraparte | corrupción entre particulares · lavado de activos | **cualquiera** |
+| `pep_involucrado` | `flag_PEP` | lavado de activos | pago |
+
+**`fraccionamiento` con `tipoEvento: null`.** La señal lee sólo campos genéricos, de
+modo que la misma implementación sirve a un control sobre compras y a otro sobre
+pagos. Registrarla como `compra` era una laguna del modelo que la derivación del
+segundo delito dejó al descubierto: fijarla a un solo tipo habría obligado a
+duplicar el detector, que es exactamente lo que la arquitectura existe para evitar.
+
+Los pesos difieren entre controles y eso es el punto: 0,15 en el control de
+corrupción, donde el fraccionamiento es rastro habilitante, y 0,60 en el de lavado,
+donde fragmentar para mantenerse bajo el umbral de reporte **es** la conducta
+típica. La misma señal, distinta relevancia jurídica, declarada en la configuración.
+
+Los dos controles son independientes por diseño: la corrupción entre particulares
+no es delito base del art. 27, y el argumento arquitectónico nunca necesitó que lo
+fuera (`derivacion-delitos.md` §2.3).

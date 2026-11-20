@@ -65,13 +65,24 @@ function aDefinicion(
 	};
 }
 
+/**
+ * Active control definitions, optionally narrowed to one evento type.
+ *
+ * Without a type it returns every active control, which is what a mixed batch
+ * needs: a file of pagos and a file of compras both land in `evento`, and each
+ * control declares the type it watches.
+ */
 export async function cargarDefinicionesActivas(
-	tipoEvento: "compra" | "pago" | "transferencia",
+	tipoEvento?: "compra" | "pago" | "transferencia",
 ): Promise<DefinicionControl[]> {
 	const filas = await db
 		.select()
 		.from(control)
-		.where(and(eq(control.activo, true), eq(control.tipoEvento, tipoEvento)));
+		.where(
+			tipoEvento
+				? and(eq(control.activo, true), eq(control.tipoEvento, tipoEvento))
+				: eq(control.activo, true),
+		);
 
 	const definiciones: DefinicionControl[] = [];
 	for (const fila of filas) {
@@ -146,8 +157,9 @@ export async function evaluarEventos(
 		.select()
 		.from(evento)
 		.where(inArray(evento.id, eventoIds));
-	const definiciones =
-		definicionesDadas ?? (await cargarDefinicionesActivas("compra"));
+	// Every active control: each one declares the evento type it watches, and the
+	// loop below skips the ones that do not match.
+	const definiciones = definicionesDadas ?? (await cargarDefinicionesActivas());
 	const alertaIds: string[] = [];
 
 	for (const fila of filas) {

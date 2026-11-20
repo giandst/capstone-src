@@ -25,7 +25,8 @@ QUÉ CONTIENE
   plataforma-mpd   ejecutable único: API e interfaz en un proceso
   web/             interfaz ya construida
   datos/mpd.db     base de datos con el catálogo de señales sembrado
-  datos/compras-demo-v1.csv   archivo de compras para la demostración
+  datos/compras-demo-v1.csv   compras, para el control de corrupción
+  datos/pagos-demo-v1.csv     pagos, para el control de lavado de activos
 
 NO REQUIERE
   Instalar Bun, Node, Docker ni el repositorio de código.

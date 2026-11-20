@@ -129,7 +129,17 @@ export const senal = sqliteTable("senal", {
 	familia: text("familia", { enum: FAMILIAS_SENAL }).notNull(),
 	/** What the detector reads — shown verbatim on the ficha del control. */
 	lee: text("lee").notNull(),
-	tipoEvento: text("tipo_evento", { enum: TIPOS_EVENTO }).notNull(),
+	/**
+	 * The evento type this senal reads, or NULL when it reads only generic fields
+	 * (monto, fecha, counterparty) and therefore applies to any type.
+	 *
+	 * `fraccionamiento` is the case that forced this: it detects amounts split
+	 * under a threshold, which is the same arithmetic on a compra as on a pago.
+	 * One implementation serving a control bound to corrupcion entre particulares
+	 * and another bound to lavado de activos is the architectural claim made
+	 * concrete, so pinning it to a single type would have been wrong.
+	 */
+	tipoEvento: text("tipo_evento", { enum: TIPOS_EVENTO }),
 	createdAt: createdAt(),
 });
 

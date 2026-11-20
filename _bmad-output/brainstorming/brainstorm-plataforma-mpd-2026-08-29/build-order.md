@@ -152,11 +152,11 @@ If, on that date, a control authored through the UI does not execute end to end:
 Only after the slice runs end to end and the D2 decision is settled. Each item is independently droppable.
 
 - [ ] Widen the señal library using the Phase 1 derivation — the remaining intrínsecas first (they need no external data): solicitante approves their own compra, anomalous timing, agregación temporal over a rolling window.
-- [ ] Second control bound to **lavado de activos** over a pago / transferencia evento type. This is the demonstration that a new delito is configuration, not new code.
+- [x] Second control bound to **lavado de activos** over a pago / transferencia evento type. This is the demonstration that a new delito is configuration, not new code. **Hecho 2026-11-20** — `lav-pagos-01`, ligado a lavado de activos (Ley 19.913 art. 27) sobre eventos `pago`. Se agregó sin tocar el motor: son filas. Compone `fraccionamiento`, la misma implementación que usa el control de corrupción entre particulares, con peso 0,15 allí y 0,60 aquí. La señal pasó a `tipoEvento: null` en el catálogo porque lee sólo monto, fecha y contraparte.
 - [ ] Append-only evidence log and point-in-time storage of enrichment values — the auditor asks what was known on a given date, not what the source says today.
 - [ ] Efectividad / non-action visibility: dismissal rates, aging alertas, controles never reviewed, overrides per person. Overrides are themselves a data stream; a meta-control over them closes the loop.
 - [ ] Timing preventivo (partial): evaluate before approval rather than after, alert only — no blocking.
-- [ ] Second role (partial governance): an escalation path for the case where the encargado cannot independently close an alerta about the person who signs her paycheck.
+- [x] Second role (partial governance): an escalation path for the case where the encargado cannot independently close an alerta about the person who signs her paycheck. **Hecho 2026-11-19** — tres roles: encargado, comité de ética y auditor externo de sólo lectura. La regla de independencia probada en ambos sentidos.
 
 Anything not reached here stays in `trabajo futuro`. That is the plan working, not the plan failing.
 

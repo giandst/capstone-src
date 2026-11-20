@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_auth/ingesta")({
 
 function RouteComponent() {
 	const [archivo, setArchivo] = useState<File | null>(null);
+	const [tipo, setTipo] = useState<"compra" | "pago">("compra");
 	const lotes = useQuery(trpc.mpd.ingesta.lotes.queryOptions());
 
 	const subir = useMutation(
@@ -33,7 +34,7 @@ function RouteComponent() {
 		e.preventDefault();
 		if (!archivo) return;
 		const contenido = await archivo.text();
-		subir.mutate({ nombreArchivo: archivo.name, contenido });
+		subir.mutate({ nombreArchivo: archivo.name, contenido, tipo });
 	}
 
 	return (
@@ -47,6 +48,24 @@ function RouteComponent() {
 			</header>
 
 			<form onSubmit={handleSubmit} className="space-y-4 rounded-lg border p-4">
+				<div className="space-y-2">
+					<Label htmlFor="tipo">Tipo de evento</Label>
+					<select
+						id="tipo"
+						value={tipo}
+						onChange={(e) => setTipo(e.target.value as "compra" | "pago")}
+						className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
+					>
+						<option value="compra">Compras</option>
+						<option value="pago">Pagos y transferencias</option>
+					</select>
+					<p className="text-muted-foreground text-xs">
+						{tipo === "compra"
+							? "Se evalúan los controles ligados a corrupción entre particulares."
+							: "Se evalúan los controles ligados a lavado de activos."}
+					</p>
+				</div>
+
 				<div className="space-y-2">
 					<Label htmlFor="archivo">Archivo CSV</Label>
 					<Input

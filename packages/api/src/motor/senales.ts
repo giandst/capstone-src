@@ -49,10 +49,14 @@ export const adjudicacionSinCompetencia: DetectorSenal = (ctx) => {
 };
 
 /**
- * Rastro habilitante: several compras to the same proveedor each sitting just under the
- * approval threshold, which keeps the choice out of the approver's reach. Fires for both
- * corrupcion entre particulares and lavado de activos — the proof that senales are a
- * reusable layer and not per-control code.
+ * Rastro habilitante: several eventos to the same counterparty each sitting just
+ * under a threshold, which keeps them out of the approver's or the reporting
+ * regime's reach.
+ *
+ * Reads only monto, fecha and counterparty, so it is type-agnostic: the same
+ * implementation serves a control bound to corrupcion entre particulares over
+ * compras and one bound to lavado de activos over pagos. That is the proof that
+ * senales are a reusable layer and not per-control code.
  */
 export const fraccionamiento: DetectorSenal = (ctx) => {
 	const umbral = ctx.parametros.umbralAprobacion;
@@ -62,7 +66,7 @@ export const fraccionamiento: DetectorSenal = (ctx) => {
 
 	const ventanaDias = ctx.parametros.ventanaDias ?? 30;
 	const proporcionMinima = ctx.parametros.proporcionMinima ?? 0.8;
-	const minimoCompras = ctx.parametros.minimoCompras ?? 3;
+	const minimoEventos = ctx.parametros.minimoCompras ?? 3;
 
 	const desde = ctx.evento.fecha.getTime() - ventanaDias * DIAS_MS;
 	const piso = umbral * proporcionMinima;
@@ -76,14 +80,14 @@ export const fraccionamiento: DetectorSenal = (ctx) => {
 			e.monto < umbral,
 	);
 
-	const disparo = cercanas.length >= minimoCompras;
+	const disparo = cercanas.length >= minimoEventos;
 	const suma = cercanas.reduce((total, e) => total + e.monto, 0);
 
 	return {
 		disparo,
 		detalle: disparo
-			? `${cercanas.length} compras al mismo proveedor en ${ventanaDias} dias, cada una bajo el umbral de aprobacion (${umbral}), sumando ${suma}.`
-			: `${cercanas.length} compra(s) bajo el umbral en la ventana; se requieren ${minimoCompras}.`,
+			? `${cercanas.length} eventos a la misma contraparte en ${ventanaDias} dias, cada uno bajo el umbral (${umbral}), sumando ${suma}.`
+			: `${cercanas.length} evento(s) bajo el umbral en la ventana; se requieren ${minimoEventos}.`,
 		datos: {
 			comprasEnVentana: cercanas.length,
 			suma,
@@ -154,12 +158,37 @@ export const apellidoCompartidoConSolicitante: DetectorSenal = (ctx) => {
 	};
 };
 
+/**
+ * Relacional, and the only senal of the lavado de activos slice beyond the shared
+ * `fraccionamiento`: the counterparty is a politically exposed person.
+ *
+ * Reads `flag_PEP`, which travels as a CSV column like the rest of the
+ * enrichment. Ley 19.913 art. 27 does not mention PEPs; the derivation reached
+ * this as a rastro of operating through a counterparty whose exposure is itself
+ * the reason to look twice.
+ */
+export const pepInvolucrado: DetectorSenal = (ctx) => {
+	if (!ctx.proveedor) {
+		return noEvaluable("el evento no resuelve una contraparte");
+	}
+
+	const disparo = ctx.proveedor.flagPep;
+	return {
+		disparo,
+		detalle: disparo
+			? `La contraparte ${ctx.proveedor.razonSocial} esta marcada como persona expuesta politicamente.`
+			: "La contraparte no esta marcada como persona expuesta politicamente.",
+		datos: { flagPep: ctx.proveedor.flagPep },
+	};
+};
+
 /** Detectors registered by codigo. A control composes senales by referencing these keys. */
 export const REGISTRO_SENALES: Readonly<Record<string, DetectorSenal>> = {
 	adjudicacion_sin_competencia: adjudicacionSinCompetencia,
 	fraccionamiento,
 	proveedor_recientemente_constituido: proveedorRecientementeConstituido,
 	apellido_compartido_con_solicitante: apellidoCompartidoConSolicitante,
+	pep_involucrado: pepInvolucrado,
 };
 
 export function obtenerDetector(codigo: string): DetectorSenal | undefined {
