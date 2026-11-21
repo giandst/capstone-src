@@ -41,12 +41,20 @@ app.get("/salud", (c) => c.text("OK"));
 const WEB_DIR = process.env.WEB_DIR;
 
 if (WEB_DIR) {
-	app.use("/assets/*", serveStatic({ root: WEB_DIR }));
-	app.get("/favicon.ico", serveStatic({ root: WEB_DIR, path: "favicon.ico" }));
+	// Any file that exists in the built web directory is served as itself. Listing
+	// them one by one was how favicon.ico stayed wired after the file became an
+	// .svg, and the wildcard below silently answered it with the index instead.
+	app.use("/*", serveStatic({ root: WEB_DIR }));
 
-	// The app routes on the client: any path that is not API or asset returns the
-	// index so the browser router can resolve it.
-	app.get("*", serveStatic({ root: WEB_DIR, path: "index.html" }));
+	// The app routes on the client, so a path with no file behind it returns the
+	// index for the browser router to resolve. A request that looks like a file —
+	// it has an extension — gets a 404 instead: answering a missing asset with
+	// HTML hides the mistake.
+	app.get("*", (c, next) => {
+		const ruta = new URL(c.req.url).pathname;
+		if (/\.[a-z0-9]+$/i.test(ruta)) return next();
+		return serveStatic({ root: WEB_DIR, path: "index.html" })(c, next);
+	});
 } else {
 	app.get("/", (c) => c.text("OK"));
 }
