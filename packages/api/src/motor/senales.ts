@@ -182,6 +182,57 @@ export const pepInvolucrado: DetectorSenal = (ctx) => {
 	};
 };
 
+/**
+ * Intrinseca, and the counter-signal to deliberate evasion: the sum of what went
+ * to one counterparty over a rolling window crosses a limit, regardless of how
+ * small each individual evento was.
+ *
+ * Distinct from `fraccionamiento`, which requires each evento to sit *near* the
+ * threshold and so catches splitting at the line. This one catches the opposite
+ * shape: many amounts far below it that only matter together. Twenty payments at
+ * five percent each trip nothing in `fraccionamiento` and everything here.
+ *
+ * It does not solve the problem it answers. The aggregate limit is itself a
+ * published threshold, so it moves the line rather than removing it — see the
+ * PRD's open question on whether any published threshold can avoid this. The
+ * honest claim is narrower: it closes one specific evasion, not the class.
+ */
+export const agregacionTemporal: DetectorSenal = (ctx) => {
+	const limite = ctx.parametros.limiteAgregado;
+	if (!limite) {
+		return noEvaluable("el control no define limiteAgregado");
+	}
+
+	const ventanaDias = ctx.parametros.ventanaAgregacionDias ?? 90;
+	const minimoEventos = ctx.parametros.minimoEventosAgregados ?? 4;
+	const desde = ctx.evento.fecha.getTime() - ventanaDias * DIAS_MS;
+
+	const enVentana = [ctx.evento, ...ctx.historial].filter(
+		(e) =>
+			e.proveedorRut === ctx.evento.proveedorRut &&
+			e.fecha.getTime() >= desde &&
+			e.fecha.getTime() <= ctx.evento.fecha.getTime(),
+	);
+
+	const suma = enVentana.reduce((total, e) => total + e.monto, 0);
+	// Both conditions matter: a single large evento crossing the limit is not
+	// aggregation, it is just a large evento, and other senales cover that.
+	const disparo = suma >= limite && enVentana.length >= minimoEventos;
+
+	return {
+		disparo,
+		detalle: disparo
+			? `${enVentana.length} eventos a la misma contraparte en ${ventanaDias} dias suman ${suma}, sobre el limite agregado de ${limite}.`
+			: `${enVentana.length} evento(s) en ${ventanaDias} dias suman ${suma}; el limite agregado es ${limite} con minimo ${minimoEventos} eventos.`,
+		datos: {
+			eventosEnVentana: enVentana.length,
+			suma,
+			limiteAgregado: limite,
+			ventanaDias,
+		},
+	};
+};
+
 /** Detectors registered by codigo. A control composes senales by referencing these keys. */
 export const REGISTRO_SENALES: Readonly<Record<string, DetectorSenal>> = {
 	adjudicacion_sin_competencia: adjudicacionSinCompetencia,
@@ -189,6 +240,7 @@ export const REGISTRO_SENALES: Readonly<Record<string, DetectorSenal>> = {
 	proveedor_recientemente_constituido: proveedorRecientementeConstituido,
 	apellido_compartido_con_solicitante: apellidoCompartidoConSolicitante,
 	pep_involucrado: pepInvolucrado,
+	agregacion_temporal: agregacionTemporal,
 };
 
 export function obtenerDetector(codigo: string): DetectorSenal | undefined {

@@ -625,11 +625,15 @@ Se declaran aquí, y en la tesis, con independencia de los números que arroje l
 
 ## 13. Preguntas abiertas
 
-Las ocho preguntas abiertas heredadas del SPEC fueron resueltas en este documento como supuestos (§14). Lo que permanece genuinamente abierto —y se lleva a la tesis como pregunta, no como omisión— es:
+Las ocho preguntas abiertas heredadas del SPEC fueron resueltas en este documento como supuestos (§14). Las tres que permanecían abiertas al momento de redactarlo se cerraron durante la construcción, y se dejan aquí con su respuesta en lugar de borrarlas: lo que el proyecto no sabía al empezar y resolvió después es parte del resultado.
 
-1. **Independencia del encargado de cumplimiento.** ¿Puede cerrar una alerta sobre quien firma su sueldo? Implica una ruta de escalamiento al directorio o comité de ética. Se reconoce, no se resuelve (§11.6).
-2. **Agregación temporal como contra-señal.** Ante evasión deliberada bajo umbral, ¿basta con una ventana móvil, o el problema es estructural de cualquier umbral publicado? Es la primera señal del ensanchamiento y la pregunta que la acompaña.
-3. **La fecha calendario absoluta de corte de D2** (RF-29) debe escribirse en la Fase 0, antes de comenzar a construir. Es la única pregunta abierta que **bloquea** el inicio del trabajo.
+1. ~~**Independencia del encargado de cumplimiento.**~~ **RESUELTA — 2026-11-19.** Se implementó la ruta de escalamiento: el sistema opera con tres roles —encargado de cumplimiento, comité de ética y auditor externo de sólo lectura— y la regla es bidireccional. Una alerta escalada sale del alcance del encargado y sólo el comité puede cerrarla o descartarla; el comité, a su vez, no interviene en alertas que no estén escaladas. Lo que el documento recogía como límite reconocido pasó a ser una separación de funciones verificable.
+
+2. ~~**Agregación temporal como contra-señal.**~~ **RESUELTA PARCIALMENTE — 2026-11-20**, y la respuesta es que **no basta**. Se implementó la señal `agregacion_temporal`, que suma lo transferido a una contraparte en una ventana móvil y detecta una evasión que el fraccionamiento no alcanza a ver: muchos montos pequeños, ninguno cerca del umbral, que sólo importan juntos. Cierra ese caso concreto.
+
+   No cierra la clase. **El límite agregado es a su vez un umbral publicado**, de modo que quien lo conozca puede mantenerse bajo él igual que bajo el primero: la medida mueve la línea, no la elimina. El problema es estructural de cualquier umbral que el sistema publique, y la mitigación real no es otra señal sino restringir quién puede ver la configuración de umbrales —que es la decisión de control de acceso que §11 ya declara pendiente—. Se reporta como lo que es: una evasión cerrada, no la familia.
+
+3. ~~**La fecha calendario absoluta de corte de D2** (RF-29).~~ **RESUELTA — 2026-09-12**, en la Fase 0 y antes de construir, como el documento exigía. Las cuatro fechas comprometidas están en `scope-contract.md` §8. El corte de D2 se fijó al 6 de noviembre y no se activó: la interfaz de autoría estuvo operativa el 15 de octubre.
 
 ---
 

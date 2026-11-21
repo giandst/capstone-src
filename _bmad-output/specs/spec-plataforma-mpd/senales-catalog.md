@@ -73,3 +73,27 @@ típica. La misma señal, distinta relevancia jurídica, declarada en la configu
 Los dos controles son independientes por diseño: la corrupción entre particulares
 no es delito base del art. 27, y el argumento arquitectónico nunca necesitó que lo
 fuera (`derivacion-delitos.md` §2.3).
+
+## Agregación temporal, y por qué no cierra el problema (2026-11-20)
+
+`agregacion_temporal` suma lo transferido a una contraparte en una ventana móvil
+y dispara cuando el total cruza un límite agregado, sin que ningún evento
+individual lo haga.
+
+Es distinta de `fraccionamiento`, que exige que cada evento esté *cerca* del
+umbral y por eso detecta el corte deliberado en la línea. Ésta detecta la forma
+opuesta: montos muy por debajo que sólo importan juntos. Seis pagos de cuatro
+millones no disparan nada en `fraccionamiento` y disparan todo aquí.
+
+**Responde la pregunta abierta #2 del PRD, y la respuesta es que no basta.** El
+límite agregado es a su vez un umbral publicado: quien lo conozca puede
+mantenerse bajo él igual que bajo el primero. La medida mueve la línea, no la
+elimina. El problema es estructural de cualquier umbral que el sistema publique,
+y la mitigación real no es otra señal sino restringir quién ve la configuración
+de umbrales. Se reporta como una evasión cerrada, no como la familia.
+
+Por eso pesa 0,25 en el control de lavado y por sí sola no alcanza el umbral de
+alerta: un patrón de agregación no es necesariamente evasión. Con una contraparte
+expuesta políticamente sí llega a 0,50 y alerta. `fraccionamiento` pesa 0,50
+porque fragmentar para mantenerse bajo el umbral de reporte **es** la conducta
+típica del art. 27, y por sí sola debe alertar.

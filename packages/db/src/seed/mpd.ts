@@ -52,6 +52,17 @@ const CATALOGO_SENALES = [
 		tipoEvento: "compra" as const,
 	},
 	{
+		codigo: "agregacion_temporal",
+		nombre: "Agregación temporal",
+		descripcion:
+			"La suma de lo transferido a una misma contraparte en una ventana móvil cruza un límite agregado, sin que ningún evento individual lo haga. Contra-señal a la evasión por monto pequeño, que el fraccionamiento no alcanza a ver.",
+		familia: "intrinseca" as const,
+		lee: "suma de montos a la misma contraparte en una ventana móvil",
+		// Generic for the same reason as fraccionamiento: reads only monto, fecha
+		// and counterparty.
+		tipoEvento: null,
+	},
+	{
 		codigo: "pep_involucrado",
 		nombre: "PEP involucrado",
 		descripcion:
@@ -120,6 +131,11 @@ const CONTROL_LAVADO = {
 		ventanaDias: 15,
 		proporcionMinima: 0.7,
 		minimoCompras: 3,
+		// Agregación: un límite más alto sobre una ventana más larga, porque busca
+		// la suma de montos pequeños y no el corte individual.
+		limiteAgregado: 20_000_000,
+		ventanaAgregacionDias: 90,
+		minimoEventosAgregados: 4,
 	},
 	version: 1,
 };
@@ -129,8 +145,13 @@ const PESOS_LAVADO: Array<{
 	peso: number;
 	orden: number;
 }> = [
-	{ senalCodigo: "fraccionamiento", peso: 0.6, orden: 1 },
-	{ senalCodigo: "pep_involucrado", peso: 0.4, orden: 2 },
+	// Fraccionar para mantenerse bajo el umbral de reporte ES la conducta tipica
+	// del art. 27, de modo que por si sola alcanza el umbral de alerta. La
+	// agregacion es un patron y no necesariamente evasion: sola no alerta, y con
+	// una contraparte expuesta si.
+	{ senalCodigo: "fraccionamiento", peso: 0.5, orden: 1 },
+	{ senalCodigo: "pep_involucrado", peso: 0.25, orden: 2 },
+	{ senalCodigo: "agregacion_temporal", peso: 0.25, orden: 3 },
 ];
 
 const PESOS: Array<{ senalCodigo: string; peso: number; orden: number }> = [
