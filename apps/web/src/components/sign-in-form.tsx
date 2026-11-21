@@ -11,6 +11,35 @@ import { authClient } from "@/lib/auth-client";
 import Loader from "./loader";
 import { Logo } from "./logo";
 
+/**
+ * Los tres perfiles de la demostración.
+ *
+ * Tres botones en vez de uno: la separación de funciones es parte de lo que el
+ * sistema hace, de modo que conviene que se vea antes de entrar y no sólo
+ * después. Entrar como cada uno es un clic.
+ */
+const PERFILES_DEMO = [
+	{
+		correo: "a@a.cl",
+		nombre: "Daniela Fuentes Carrasco",
+		cargo: "Encargada de cumplimiento",
+		destino: "/alertas",
+	},
+	{
+		correo: "b@b.cl",
+		nombre: "Rodrigo Aravena Soto",
+		cargo: "Comité de ética",
+		destino: "/alertas",
+	},
+	{
+		correo: "c@c.cl",
+		nombre: "Claudia Mellado Rivas",
+		cargo: "Auditoría externa",
+		// El auditor entra al panel de efectividad: es la pantalla escrita para él.
+		destino: "/efectividad",
+	},
+] as const;
+
 export default function SignInForm({
 	onSwitchToSignUp,
 }: {
@@ -20,7 +49,7 @@ export default function SignInForm({
 		from: "/",
 	});
 	const { isPending } = authClient.useSession();
-	const [signingIn, setSigningIn] = useState(false);
+	const [signingIn, setSigningIn] = useState<string | null>(null);
 
 	const form = useForm({
 		defaultValues: {
@@ -55,6 +84,20 @@ export default function SignInForm({
 			}),
 		},
 	});
+
+	async function entrarComo(perfil: (typeof PERFILES_DEMO)[number]) {
+		setSigningIn(perfil.correo);
+		await authClient.signIn.email(
+			{ email: perfil.correo, password: "demo1234" },
+			{
+				onSuccess: () => navigate({ to: perfil.destino }),
+				onError: (error) => {
+					setSigningIn(null);
+					toast.error(error.error.message || error.error.statusText);
+				},
+			},
+		);
+	}
 
 	if (isPending) {
 		return <Loader />;
@@ -146,28 +189,31 @@ export default function SignInForm({
 				</form>
 			</div>
 
-			<div className="mt-3">
-				<Button
-					type="button"
-					variant="ghost"
-					className="w-full text-muted-foreground"
-					disabled={signingIn}
-					onClick={async () => {
-						setSigningIn(true);
-						await authClient.signIn.email(
-							{ email: "a@a.cl", password: "demo1234" },
-							{
-								onSuccess: () => navigate({ to: "/alertas" }),
-								onError: (error) => {
-									setSigningIn(false);
-									toast.error(error.error.message || error.error.statusText);
-								},
-							},
-						);
-					}}
-				>
-					{signingIn ? "Ingresando…" : "Acceso de demostración"}
-				</Button>
+			<div className="mt-5 space-y-2">
+				<p className="text-center text-muted-foreground text-xs">
+					Acceso de demostración
+				</p>
+				<div className="grid gap-2">
+					{PERFILES_DEMO.map((perfil) => (
+						<Button
+							key={perfil.correo}
+							type="button"
+							variant="outline"
+							className="h-auto w-full justify-start px-3 py-2"
+							disabled={Boolean(signingIn)}
+							onClick={() => entrarComo(perfil)}
+						>
+							<span className="flex flex-col items-start gap-0.5 text-left">
+								<span className="font-medium text-sm">
+									{signingIn === perfil.correo ? "Ingresando…" : perfil.nombre}
+								</span>
+								<span className="font-normal text-muted-foreground text-xs">
+									{perfil.cargo}
+								</span>
+							</span>
+						</Button>
+					))}
+				</div>
 			</div>
 
 			<div className="mt-4 text-center">
