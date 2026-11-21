@@ -12,6 +12,7 @@ export default function Header() {
 	const links = [
 		{ to: "/dashboard", label: "Panel" },
 		{ to: "/alertas", label: "Alertas" },
+		{ to: "/efectividad", label: "Efectividad" },
 		...(isEncargado
 			? ([
 					{ to: "/controles", label: "Controles" },

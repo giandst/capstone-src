@@ -25,6 +25,7 @@ import {
 	router,
 } from "../index";
 import { codigosRegistrados } from "../motor/senales";
+import { calcularEfectividad } from "../mpd/efectividad";
 import { evaluarControlSobreTodo, evaluarEventos } from "../mpd/evaluacion";
 import { ingerirCompras, ingerirPagos } from "../mpd/ingesta";
 
@@ -457,6 +458,12 @@ export const mpdRouter = router({
 				.orderBy(desc(caso.createdAt)),
 		),
 	}),
+
+	/**
+	 * Non-action, made visible. Read access for all three roles: the auditor is
+	 * precisely who this is for.
+	 */
+	efectividad: lecturaProcedure.query(() => calcularEfectividad()),
 
 	controles: router({
 		/** The senal library the authoring form picks from. Only codigos the engine can

@@ -105,6 +105,22 @@ revisar "${IDS[3]}" "revisar" ""
 # [4] descartada with justificación
 revisar "${IDS[4]}" "descartar" ",\"justificacion\":\"Proveedor unico certificado en el pais para el servicio. La ausencia de competencia es estructural del mercado y no una preferencia del solicitante.\""
 
+# Un cierre con la MISMA justificacion que otro, para que el meta-control sobre
+# los cierres tenga algo que mostrar: una frase repetida es la firma de un
+# tramite y no de una revision. Es narrativa plantada, igual que el
+# fraccionamiento del CSV, y se declara como tal.
+BOILERPLATE="Revisado sin merito. Operacion habitual del giro."
+PAGOS=$(api "$BASE/trpc/mpd.alertas.listar" | python3 -c "
+import json,sys
+rows = json.load(sys.stdin)['result']['data']
+abiertas = [r['id'] for r in rows if r['controlCodigo']=='lav-pagos-01' and r['estado']=='abierta']
+print('\n'.join(abiertas[1:]))
+")
+for AID in $PAGOS; do
+  revisar "$AID" "descartar" ",\"justificacion\":\"$BOILERPLATE\""
+done
+revisar "${IDS[4]}" "descartar" ",\"justificacion\":\"$BOILERPLATE\"" 2>/dev/null || true
+
 echo "  estados aplicados"
 api "$BASE/trpc/mpd.alertas.listar" | python3 -c "
 import json,sys
