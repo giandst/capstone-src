@@ -24,11 +24,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 	head: () => ({
 		meta: [
 			{
-				title: "Plataforma MPD",
+				title: "Praxi",
 			},
 			{
 				name: "description",
-				content: "Plataforma de apoyo al Modelo de Prevención del Delito",
+				content: "Praxi — gestión del Modelo de Prevención del Delito",
 			},
 		],
 		links: [
@@ -56,16 +56,10 @@ function RootComponent() {
 					<main>
 						<Outlet />
 					</main>
-					<footer className="border-t px-4 py-4">
-						<div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-muted-foreground text-xs">
-							<span>
-								Plataforma de apoyo al Modelo de Prevención del Delito · Ley
-								20.393 y Ley 21.595
-							</span>
-							<span>
-								Prototipo académico · APT122 · Ingeniería en Informática, Duoc
-								UC
-							</span>
+					<footer className="border-t px-4 py-3">
+						<div className="mx-auto flex max-w-6xl items-center justify-between gap-2 text-muted-foreground text-xs">
+							<span>Praxi</span>
+							<span>Ley 20.393 · Ley 21.595</span>
 						</div>
 					</footer>
 				</div>

@@ -65,9 +65,9 @@ export default function SignInForm({
 			<div className="mb-6 flex flex-col items-center gap-3 text-center">
 				<Logo className="h-14 w-14 text-primary" />
 				<div>
-					<h1 className="font-semibold text-2xl">Plataforma MPD</h1>
+					<h1 className="font-semibold text-2xl tracking-tight">Praxi</h1>
 					<p className="text-muted-foreground text-sm">
-						Apoyo al Modelo de Prevención del Delito
+						Gestión del Modelo de Prevención del Delito
 					</p>
 				</div>
 			</div>
@@ -146,11 +146,11 @@ export default function SignInForm({
 				</form>
 			</div>
 
-			<div className="mt-4 rounded-xl border bg-card p-4">
+			<div className="mt-3">
 				<Button
 					type="button"
-					variant="outline"
-					className="w-full"
+					variant="ghost"
+					className="w-full text-muted-foreground"
 					disabled={signingIn}
 					onClick={async () => {
 						setSigningIn(true);
@@ -166,11 +166,8 @@ export default function SignInForm({
 						);
 					}}
 				>
-					{signingIn ? "Ingresando…" : "Entrar a la demostración"}
+					{signingIn ? "Ingresando…" : "Acceso de demostración"}
 				</Button>
-				<p className="mt-2 text-center text-muted-foreground text-xs">
-					Acceso directo con el usuario de demostración.
-				</p>
 			</div>
 
 			<div className="mt-4 text-center">

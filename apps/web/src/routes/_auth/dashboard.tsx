@@ -124,7 +124,7 @@ function RouteComponent() {
 				</div>
 
 				<div className="space-y-3 rounded-lg border p-4">
-					<h2 className="font-medium">Lo que más amerita revisión</h2>
+					<h2 className="font-medium">Prioridad de revisión</h2>
 					{abiertas.length === 0 && enRevision.length === 0 ? (
 						<p className="text-muted-foreground text-sm">
 							Sin alertas pendientes. Carga un archivo de compras para

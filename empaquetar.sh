@@ -109,7 +109,7 @@ fi
 # Sign the demo user up. If they exist, the endpoint fails and it is ignored.
 curl -s -o /dev/null -X POST "http://localhost:${PUERTO}/api/auth/sign-up/email" \
   -H 'Content-Type: application/json' \
-  -d '{"name":"Encargada de Cumplimiento","email":"a@a.cl","password":"demo1234"}' || true
+  -d '{"name":"Daniela Fuentes Carrasco","email":"a@a.cl","password":"demo1234"}' || true
 
 cat <<GUION
 

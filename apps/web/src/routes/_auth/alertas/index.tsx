@@ -20,10 +20,7 @@ function RouteComponent() {
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
 			<header className="space-y-1">
 				<h1 className="font-semibold text-2xl">Cola de alertas</h1>
-				<p className="text-muted-foreground text-sm">
-					Ordenadas por puntaje. Abre una alerta para ver qué señales la
-					levantaron y resolverla.
-				</p>
+				<p className="text-muted-foreground text-sm">Ordenadas por puntaje.</p>
 			</header>
 
 			<div className="flex flex-wrap gap-2">

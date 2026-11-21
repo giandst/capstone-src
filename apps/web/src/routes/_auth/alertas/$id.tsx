@@ -109,10 +109,9 @@ function RouteComponent() {
 			{/* The explanation is the beat that lands: not that it detected, but why. */}
 			<section className="space-y-3">
 				<div>
-					<h2 className="font-medium">Por qué se levantó esta alerta</h2>
+					<h2 className="font-medium">Señales evaluadas</h2>
 					<p className="text-muted-foreground text-sm">
-						Desglose almacenado al momento de la evaluación. No se recalcula al
-						leer: el auditor pregunta por la decisión tal como se tomó.
+						Desglose registrado al momento de la evaluación.
 					</p>
 				</div>
 
@@ -223,8 +222,8 @@ function RouteComponent() {
 							/>
 							<p className="border-t pt-2 text-muted-foreground text-xs">
 								{enriquecimiento.desdeFilaOriginal
-									? "Estos valores son los del archivo tal como se recibió, no los que la fuente diría hoy. El auditor pregunta qué se sabía el día de la operación."
-									: "El archivo no trajo columnas de enriquecimiento para esta operación."}
+									? "Valores vigentes al momento de la operación."
+									: "Sin datos de contraparte para esta operación."}
 							</p>
 						</dl>
 					) : (
@@ -236,7 +235,7 @@ function RouteComponent() {
 
 				{/* Same declarative definition the engine executed, rendered for a human. */}
 				<section className="space-y-3">
-					<h2 className="font-medium">Ficha del control</h2>
+					<h2 className="font-medium">Control aplicado</h2>
 					{ficha.data ? (
 						<div className="space-y-3 rounded-lg border p-4 text-sm">
 							<p className="text-muted-foreground">
@@ -308,19 +307,16 @@ function RouteComponent() {
 			{/* Flujo del encargado. A human always decides. */}
 			<section className="space-y-4">
 				<div>
-					<h2 className="font-medium">Decisión</h2>
+					<h2 className="font-medium">Resolución</h2>
 					<p className="text-muted-foreground text-sm">
-						Descartar, escalar y cerrar exigen una justificación escrita. El
-						registro es append-only: queda lo que se decidió y quién lo decidió.
+						Descartar, escalar y cerrar requieren justificación escrita.
 					</p>
 				</div>
 
 				{isAuditor && (
 					<div className="rounded-lg border border-dashed p-4">
 						<p className="text-muted-foreground text-sm">
-							Sesión de auditoría: acceso de sólo lectura. El evaluador del
-							modelo no altera lo que evalúa, de modo que su revisión es
-							independiente.
+							Acceso de sólo lectura.
 						</p>
 					</div>
 				)}
@@ -419,8 +415,8 @@ function RouteComponent() {
 					<div className="rounded-lg border border-dashed p-4">
 						<p className="text-sm">
 							{escalada
-								? "Esta alerta fue escalada: la resuelve el comité de ética. La separación existe para el caso en que el encargado de cumplimiento no puede decidir de forma independiente."
-								: "Esta alerta la trabaja el encargado de cumplimiento. El comité de ética interviene sobre las alertas escaladas."}
+								? "Alerta escalada: la resuelve el comité de ética."
+								: "Esta alerta corresponde al encargado de cumplimiento."}
 						</p>
 					</div>
 				)}

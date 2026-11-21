@@ -42,8 +42,7 @@ function RouteComponent() {
 			<header className="space-y-1">
 				<h1 className="font-semibold text-2xl">Ingesta de compras</h1>
 				<p className="text-muted-foreground text-sm">
-					Carga un archivo CSV de compras. Los controles activos se ejecutan
-					sobre cada compra al momento de la ingesta.
+					Los controles activos evalúan cada operación al cargarla.
 				</p>
 			</header>
 

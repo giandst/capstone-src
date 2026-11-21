@@ -42,9 +42,9 @@ alta() {
   curl -s -o /dev/null -X POST "$BASE/api/auth/sign-up/email" -H 'Content-Type: application/json' \
     -d "{\"name\":\"$2\",\"email\":\"$1\",\"password\":\"demo1234\"}" || true
 }
-alta "a@a.cl" "Encargada de Cumplimiento"
-alta "b@b.cl" "Comité de Ética"
-alta "c@c.cl" "Auditor Externo"
+alta "a@a.cl" "Daniela Fuentes Carrasco"
+alta "b@b.cl" "Rodrigo Aravena Soto"
+alta "c@c.cl" "Claudia Mellado Rivas"
 
 # The rol is written straight to the database: this iteration has no user
 # administration screen and building one adds nothing to the prototype.

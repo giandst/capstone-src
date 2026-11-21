@@ -58,13 +58,7 @@ function RouteComponent() {
 			{/* The ficha is not a separate document: it is this definition, rendered for a human.
 			    A second representation of a control anywhere would be a defect. */}
 			<section className="space-y-4 rounded-lg border p-4">
-				<div>
-					<h2 className="font-medium">Ficha del control</h2>
-					<p className="text-muted-foreground text-sm">
-						Lo que el auditor lee. Es la misma definición que ejecuta el motor,
-						no un documento aparte: no puede desincronizarse de lo que corrió.
-					</p>
-				</div>
+				<h2 className="font-medium">Definición</h2>
 
 				{control.descripcion && (
 					<p className="text-sm">{control.descripcion}</p>
@@ -142,14 +136,10 @@ function RouteComponent() {
 			<section className="space-y-3 rounded-lg border p-4">
 				<div className="flex flex-wrap items-start justify-between gap-3">
 					<div>
-						<h2 className="font-medium">
-							Ejecutar sobre las compras ya ingeridas
-						</h2>
+						<h2 className="font-medium">Reevaluar</h2>
 						<p className="text-muted-foreground text-sm">
-							Corre este control sobre todas las compras del sistema, sin volver
-							a subir el CSV. No borra ni reescribe alertas anteriores: una
-							alerta existente sigue nombrando la versión de la definición que
-							la produjo.
+							Aplica este control a las operaciones ya cargadas. No modifica
+							alertas anteriores.
 						</p>
 					</div>
 					<Button

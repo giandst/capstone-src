@@ -1,5 +1,5 @@
 /**
- * Marca de la plataforma.
+ * Marca de Praxi.
  *
  * Un escudo con tres bandas: las tres capas del motor —eventos, señales,
  * controles— y a la vez la forma convencional de lo que protege. El punto alto
@@ -14,10 +14,10 @@ export function Logo({ className = "h-7 w-7" }: { className?: string }) {
 			viewBox="0 0 32 32"
 			className={className}
 			role="img"
-			aria-label="Plataforma MPD"
+			aria-label="Praxi"
 			fill="none"
 		>
-			<title>Plataforma MPD</title>
+			<title>Praxi</title>
 			{/* El escudo */}
 			<path
 				d="M16 2.5 28 6.2v10.1c0 6.6-4.7 11.6-12 13.2-7.3-1.6-12-6.6-12-13.2V6.2L16 2.5Z"
@@ -44,23 +44,22 @@ export function Logo({ className = "h-7 w-7" }: { className?: string }) {
 	);
 }
 
-/** Marca con el nombre, para el encabezado y la pantalla de ingreso. */
+/** Marca con el nombre, para el encabezado. */
 export function LogoConNombre({ compacto = false }: { compacto?: boolean }) {
 	return (
-		<div className="flex items-center gap-2.5">
+		<div className="flex items-center gap-2">
 			<Logo
-				className={compacto ? "h-6 w-6 text-primary" : "h-9 w-9 text-primary"}
+				className={compacto ? "h-6 w-6 text-primary" : "h-8 w-8 text-primary"}
 			/>
-			<div className="leading-tight">
-				<div className={compacto ? "font-semibold text-sm" : "font-semibold"}>
-					Plataforma MPD
-				</div>
-				{!compacto && (
-					<div className="text-muted-foreground text-xs">
-						Modelo de Prevención del Delito
-					</div>
-				)}
-			</div>
+			<span
+				className={
+					compacto
+						? "font-semibold text-base tracking-tight"
+						: "font-semibold text-lg tracking-tight"
+				}
+			>
+				Praxi
+			</span>
 		</div>
 	);
 }

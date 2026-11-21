@@ -128,9 +128,8 @@ function RouteComponent() {
 			<header className="space-y-1">
 				<h1 className="font-semibold text-2xl">Nuevo control</h1>
 				<p className="text-muted-foreground text-sm">
-					Un control es configuración, no código. El motor ejecuta esta
-					definición sin modificarse, y la misma definición se renderiza como
-					ficha del control para el auditor.
+					Define qué observa el control, con qué señales y desde qué puntaje
+					levanta alerta.
 				</p>
 			</header>
 
@@ -196,9 +195,8 @@ function RouteComponent() {
 					<div>
 						<h2 className="font-medium">Señales compuestas</h2>
 						<p className="text-muted-foreground text-sm">
-							Solo se ofrecen señales que el motor puede ejecutar. El score se
-							normaliza por el peso total, así que importa la proporción entre
-							pesos, no su suma.
+							El puntaje se normaliza por el peso total: importa la proporción
+							entre pesos, no su suma.
 						</p>
 					</div>
 
@@ -272,8 +270,7 @@ function RouteComponent() {
 					<div>
 						<h2 className="font-medium">Umbrales</h2>
 						<p className="text-muted-foreground text-sm">
-							El bucketing en probabilidad baja / media / alta es configuración
-							del control, no una constante del motor.
+							Puntos de corte para clasificar cada alerta.
 						</p>
 					</div>
 					<div className="grid gap-4 sm:grid-cols-3">
@@ -307,8 +304,7 @@ function RouteComponent() {
 					<div>
 						<h2 className="font-medium">Parámetros</h2>
 						<p className="text-muted-foreground text-sm">
-							Valores que leen los detectores. Nunca están fijos en el código
-							del motor.
+							Valores que usan las señales de este control.
 						</p>
 					</div>
 					<div className="grid gap-4 sm:grid-cols-2">

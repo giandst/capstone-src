@@ -36,10 +36,8 @@ function RouteComponent() {
 			<header className="space-y-1">
 				<h1 className="font-semibold text-2xl">Efectividad del modelo</h1>
 				<p className="text-muted-foreground text-sm">
-					Las alertas prueban que el modelo vigila. Esta pantalla mide qué hizo
-					la organización con ellas, que es la mitad que exige el art. 3 inc. 3
-					de la Ley 20.393: no basta con tener un modelo, debe estar
-					implementado.
+					Seguimiento de la operación del modelo: qué se resolvió, en cuánto
+					tiempo y con qué criterio.
 				</p>
 			</header>
 
@@ -67,7 +65,7 @@ function RouteComponent() {
 
 			<Seccion
 				titulo="Quién resuelve, y cómo"
-				nota="Una tasa de descarte alta no es eficiencia: puede ser que nadie esté mirando. La cifra se publica para que alguien tenga que explicarla."
+				nota="Distribución de las resoluciones por responsable."
 			>
 				{porActor.length === 0 ? (
 					<Vacio>Nadie ha resuelto alertas todavía.</Vacio>
@@ -104,7 +102,7 @@ function RouteComponent() {
 
 			<Seccion
 				titulo="Alertas envejecidas"
-				nota="Una alerta sin resolver no es una alerta atendida. El tiempo que lleva abierta es parte de la evidencia."
+				nota="Pendientes ordenadas por tiempo sin resolución."
 			>
 				{alertasEnvejecidas.length === 0 ? (
 					<Vacio>No hay alertas pendientes.</Vacio>
@@ -140,7 +138,7 @@ function RouteComponent() {
 
 			<Seccion
 				titulo="Controles que emiten y nadie resuelve"
-				nota="Un control que dispara al vacío es peor que uno que no dispara: parece cobertura."
+				nota="Controles con alertas pendientes de revisión."
 			>
 				{controlesSinRevisar.length === 0 ? (
 					<Vacio>
@@ -172,7 +170,7 @@ function RouteComponent() {
 			<div className="grid gap-4 sm:grid-cols-2">
 				<Seccion
 					titulo="Señales que nunca disparan"
-					nota="O la organización está limpia en esa dimensión, o la señal está mal calibrada. El sistema no puede distinguirlo y por eso lo reporta en lugar de callarlo."
+					nota="Señales compuestas que no han disparado en ninguna alerta."
 				>
 					{senalesQueNuncaDisparan.length === 0 ? (
 						<Vacio>
@@ -194,7 +192,7 @@ function RouteComponent() {
 
 				<Seccion
 					titulo="Justificaciones repetidas"
-					nota="El cierre con justificación es la evidencia de mayor valor del sistema. La misma frase usada muchas veces es la firma de un trámite, no de una revisión."
+					nota="Mismo texto de justificación usado en más de un cierre."
 				>
 					{justificacionesRepetidas.length === 0 ? (
 						<Vacio>Sin justificaciones repetidas.</Vacio>

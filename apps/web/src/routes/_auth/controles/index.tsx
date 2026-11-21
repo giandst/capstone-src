@@ -17,8 +17,7 @@ function RouteComponent() {
 				<div className="space-y-1">
 					<h1 className="font-semibold text-2xl">Controles</h1>
 					<p className="text-muted-foreground text-sm">
-						Cada control es una definición declarativa que el motor ejecuta sin
-						modificarse. Agregar un delito es configuración, no código nuevo.
+						Definiciones activas y los umbrales con que evalúan.
 					</p>
 				</div>
 				<Link to="/controles/nuevo" className={buttonVariants({ size: "sm" })}>
