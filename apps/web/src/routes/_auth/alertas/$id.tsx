@@ -63,8 +63,15 @@ function RouteComponent() {
 		return <p className="p-6 text-sm">Alerta no encontrada.</p>;
 	}
 
-	const { alerta, evento, solicitante, breakdown, revisiones, casos } =
-		detalle.data;
+	const {
+		alerta,
+		evento,
+		enriquecimientoAlMomento: enriquecimiento,
+		solicitante,
+		breakdown,
+		revisiones,
+		casos,
+	} = detalle.data;
 	const cerrada = alerta.estado === "cerrada" || alerta.estado === "descartada";
 	const escalada = alerta.estado === "escalada";
 	// An escalated alerta left the encargado's reach deliberately: from that point
@@ -178,7 +185,7 @@ function RouteComponent() {
 							/>
 							<Fila
 								etiqueta="Proveedor"
-								valor={evento.proveedorRazonSocial ?? "—"}
+								valor={enriquecimiento.razonSocial ?? "—"}
 							/>
 							<Fila
 								etiqueta="RUT proveedor"
@@ -186,15 +193,25 @@ function RouteComponent() {
 							/>
 							<Fila
 								etiqueta="Constitución"
-								valor={formatearFecha(evento.proveedorFechaConstitucion)}
+								valor={formatearFecha(enriquecimiento.fechaConstitucion)}
 							/>
 							<Fila
 								etiqueta="PEP"
-								valor={evento.proveedorFlagPep ? "Sí" : "No"}
+								valor={
+									enriquecimiento.flagPep === null
+										? "sin dato"
+										: enriquecimiento.flagPep
+											? "Sí"
+											: "No"
+								}
 							/>
 							<Fila
 								etiqueta="Causas judiciales"
-								valor={String(evento.proveedorCausasJudiciales ?? 0)}
+								valor={
+									enriquecimiento.causasJudiciales === null
+										? "sin dato"
+										: String(enriquecimiento.causasJudiciales)
+								}
 							/>
 							<Fila
 								etiqueta="Solicitante"
@@ -204,13 +221,11 @@ function RouteComponent() {
 										: "—"
 								}
 							/>
-							{evento.proveedorEnriquecidoDesde && (
-								<p className="border-t pt-2 text-muted-foreground text-xs">
-									Enriquecimiento: {evento.proveedorEnriquecidoDesde}, leído{" "}
-									{formatearFecha(evento.proveedorEnriquecidoEn)}. Se almacena
-									lo que la fuente decía al momento de la consulta.
-								</p>
-							)}
+							<p className="border-t pt-2 text-muted-foreground text-xs">
+								{enriquecimiento.desdeFilaOriginal
+									? "Estos valores son los del archivo tal como se recibió, no los que la fuente diría hoy. El auditor pregunta qué se sabía el día de la operación."
+									: "El archivo no trajo columnas de enriquecimiento para esta operación."}
+							</p>
 						</dl>
 					) : (
 						<p className="text-muted-foreground text-sm">

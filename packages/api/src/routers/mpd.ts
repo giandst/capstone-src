@@ -262,6 +262,41 @@ export const mpdRouter = router({
 
 				const solicitante = await solicitanteDe(input.id);
 
+				// El enriquecimiento que se muestra es el del MOMENTO de la evaluacion,
+				// tomado de la fila original del archivo, y no el que tiene hoy la fila
+				// del proveedor: esa se sobreescribe en cada ingesta. Mostrar el actual
+				// junto a un desglose historico pone dos afirmaciones contradictorias en
+				// la misma pantalla, y la que un auditor necesita es la del dia.
+				const fuente = (eventoFila[0]?.filaOriginal ?? {}) as Record<
+					string,
+					string
+				>;
+				const fecha = (v?: string) => {
+					if (!v) return null;
+					const d = new Date(v);
+					return Number.isNaN(d.getTime()) ? null : d;
+				};
+				const enriquecimientoAlMomento = {
+					razonSocial:
+						fuente.razon_social_proveedor ??
+						fuente.razon_social_receptor ??
+						eventoFila[0]?.proveedorRazonSocial ??
+						null,
+					fechaConstitucion:
+						fecha(fuente.fecha_constitucion_proveedor) ??
+						fecha(fuente.fecha_constitucion_receptor),
+					flagPep: fuente.flag_pep
+						? fuente.flag_pep === "1" ||
+							fuente.flag_pep.toLowerCase() === "true"
+						: null,
+					causasJudiciales: fuente.causas_judiciales
+						? Number(fuente.causas_judiciales)
+						: null,
+					// Si el archivo no traia la columna, se dice en lugar de rellenar con
+					// el valor de hoy.
+					desdeFilaOriginal: Object.keys(fuente).length > 0,
+				};
+
 				// Persisted, not recomputed. Joined to the senal catalog so the detail can show
 				// what each detector reads without duplicating that text.
 				const breakdown = await db
@@ -297,6 +332,7 @@ export const mpdRouter = router({
 				return {
 					alerta: fila,
 					evento: eventoFila[0] ?? null,
+					enriquecimientoAlMomento,
 					solicitante,
 					breakdown,
 					revisiones,

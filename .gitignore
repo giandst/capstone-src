@@ -66,3 +66,7 @@ _bmad/
 
 # Editor lock files (LibreOffice)
 .~lock.*#
+
+# Artefacto construido: 82 MB que cambian en cada build.
+# Se regenera con ./empaquetar.sh
+dist-portable/

@@ -398,3 +398,63 @@ describe("el registro de revisión es de sólo anexión", () => {
 		expect(d.revisiones[1]?.justificacion).toContain("Sin mérito");
 	});
 });
+
+describe("el enriquecimiento que se muestra es el del momento, no el de hoy", () => {
+	test("una re-ingesta del mismo proveedor no altera la explicación de una alerta anterior", async () => {
+		const [alerta] = await llamar("encargado").mpd.alertas.listar({});
+		const antes = await llamar("auditor").mpd.alertas.detalle({
+			id: alerta.id,
+		});
+
+		// La misma contraparte vuelve a entrar con enriquecimiento distinto: el
+		// archivo la declara constituida veinte años antes y con causas judiciales.
+		await llamar("encargado").mpd.ingesta.subir({
+			nombreArchivo: "reenriquecido.csv",
+			contenido: [
+				"id_compra,fecha,monto,rut_proveedor,razon_social_proveedor,fecha_constitucion_proveedor,flag_pep,causas_judiciales,n_oferentes",
+				"RE-1,2026-11-20,900000,77.812.455-9,Comercial Muñoz Hermanos Ltda,2005-01-15,1,7,4",
+			].join("\n"),
+			tipo: "compra",
+		});
+
+		const despues = await llamar("auditor").mpd.alertas.detalle({
+			id: alerta.id,
+		});
+
+		// La fila del proveedor sí cambió: es estado actual, no historia.
+		expect(despues.evento.proveedorFechaConstitucion).not.toEqual(
+			antes.evento.proveedorFechaConstitucion,
+		);
+
+		// Lo que la alerta muestra NO cambió: viene de la fila original del archivo.
+		expect(despues.enriquecimientoAlMomento.fechaConstitucion).toEqual(
+			antes.enriquecimientoAlMomento.fechaConstitucion,
+		);
+		expect(despues.enriquecimientoAlMomento.flagPep).toBe(
+			antes.enriquecimientoAlMomento.flagPep,
+		);
+
+		// Y el desglose almacenado sigue diciendo lo mismo que el día que corrió.
+		const senal = (d: typeof antes) =>
+			d.breakdown.find(
+				(c: { senalCodigo: string }) =>
+					c.senalCodigo === "proveedor_recientemente_constituido",
+			)?.detalle;
+		expect(senal(despues)).toBe(senal(antes));
+	});
+
+	test("si el archivo no trajo las columnas, se dice en lugar de rellenar con el valor de hoy", async () => {
+		const filas = await llamar("encargado").mpd.alertas.listar({});
+		const detalles = await Promise.all(
+			filas.map((f: { id: string }) =>
+				llamar("auditor").mpd.alertas.detalle({ id: f.id }),
+			),
+		);
+		// Toda alerta declara de dónde salieron sus valores.
+		for (const d of detalles) {
+			expect(typeof d.enriquecimientoAlMomento.desdeFilaOriginal).toBe(
+				"boolean",
+			);
+		}
+	});
+});

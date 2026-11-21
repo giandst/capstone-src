@@ -50,8 +50,15 @@ export const ACCIONES_REVISION = [
 export const proveedor = sqliteTable("proveedor", {
 	rut: text("rut").primaryKey(),
 	razonSocial: text("razon_social").notNull(),
-	// Enrichment arrives as CSV columns this iteration. Stored point-in-time: what the
-	// source said when it was read, not what it says today.
+	// Enrichment arrives as CSV columns this iteration. These columns hold the LATEST
+	// value seen for this RUT: a re-ingesta overwrites them, so this row is current
+	// and not history. The point-in-time record lives in `evento.filaOriginal`, which
+	// keeps the row as received, and in `alertaSenal` (detalle and datos), which keeps
+	// what was computed. The alerta detail reads from those, never from here — showing
+	// today's enrichment beside a historical desglose puts two contradicting statements
+	// on one screen.
+	// A proper enrichment history table is trabajo futuro; it is only needed once
+	// enrichment comes from an adapter instead of a column.
 	fechaConstitucion: integer("fecha_constitucion", { mode: "timestamp_ms" }),
 	flagPep: integer("flag_pep", { mode: "boolean" }).default(false).notNull(),
 	causasJudiciales: integer("causas_judiciales").default(0).notNull(),
