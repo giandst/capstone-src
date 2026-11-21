@@ -42,7 +42,8 @@
 		"evaluar": "bun run datasets/evaluacion/harness.ts lote-b-ground-truth.json lote-e-ground-truth.json",
 		"verificar-dataset": "bun run datasets/demo/verificar.ts",
 		"check": "biome check --write .",
-		"db:reset-demo": "turbo run db:reset-demo -F @capstone-src/db --"
+		"db:reset-demo": "turbo run db:reset-demo -F @capstone-src/db --",
+		"demo": "./empaquetar.sh && cd dist-portable && ./INICIAR.sh"
 	},
 	"dependencies": {
 		"@capstone-src/env": "workspace:*",
