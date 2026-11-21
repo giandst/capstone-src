@@ -2,7 +2,14 @@ import { buttonVariants } from "@capstone-src/ui/components/button";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { BandaTag, ESTADOS, EstadoTag, formatearMonto } from "@/components/mpd";
+import {
+	BandaTag,
+	ESTADOS,
+	EstadoTag,
+	formatearMonto,
+	ROLES_ETIQUETA,
+} from "@/components/mpd";
+import { useRol } from "@/lib/rol";
 import { trpc } from "@/utils/trpc";
 
 export const Route = createFileRoute("/_auth/dashboard")({
@@ -11,6 +18,7 @@ export const Route = createFileRoute("/_auth/dashboard")({
 
 function RouteComponent() {
 	const { session } = Route.useRouteContext();
+	const { rol } = useRol();
 	const alertas = useQuery(trpc.mpd.alertas.listar.queryOptions({}));
 	const casos = useQuery(trpc.mpd.casos.listar.queryOptions());
 	const controles = useQuery(trpc.mpd.controles.listar.queryOptions());
@@ -30,9 +38,10 @@ function RouteComponent() {
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
 			<header className="space-y-1">
-				<h1 className="font-semibold text-2xl">Panel de cumplimiento</h1>
+				<h1 className="font-semibold text-2xl">Panel</h1>
 				<p className="text-muted-foreground text-sm">
-					{session.data?.user.name} · encargado de cumplimiento
+					{session.data?.user.name}
+					{rol ? ` · ${ROLES_ETIQUETA[rol] ?? rol}` : ""}
 				</p>
 			</header>
 
