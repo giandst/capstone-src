@@ -89,3 +89,50 @@ El lote B logra separación **de fuente**: los casos se construyeron recorriendo
 No logra separación **de ignorancia**: quien lo escribió ya conocía el catálogo, y lo escribió el 2026-10-08, después de implementar las señales el 2026-10-06. El orden está declarado en el ground truth del lote.
 
 Por lo tanto **el lote B no responde la pregunta del panel**. Solo el lote C lo hace, y exige una persona distinta del autor. Si no se alcanza a ejecutar antes del Informe Final, se declara como limitación con los lotes A y B reportados por su valor real.
+
+---
+
+## Resultados por control (2026-11-20)
+
+La metodología exige métricas **por control y no en agregado**, y desde que existe
+un segundo control esa exigencia dejó de cumplirse sola: el arnés medía sólo el
+primero. Ahora la definición bajo prueba viene del propio archivo de verdad
+fundamental, de modo que medir un control nuevo es agregar un lote y no tocar el
+arnés.
+
+| Lote | Control | Delito | Precisión | Recall total | Recall sobre lo cubierto |
+|---|---|---|---|---|---|
+| B | `cep-compras-01` | corrupción entre particulares | 0,667 | 0,250 | 0,500 |
+| E | `lav-pagos-01` | lavado de activos | **1,000** | **0,500** | **1,000** |
+
+**Los lotes no se promedian.** Son controles distintos sobre delitos distintos, y
+una cifra única escondería justo lo que la comparación muestra.
+
+### Lo que la comparación revela, y que ninguno de los dos lotes decía solo
+
+El control de lavado mide mejor en las tres cifras, y la razón no es que esté
+mejor construido: es que **su catálogo cubre proporcionalmente más de lo que su
+tipo penal exige**. De las cuatro conductas derivadas del art. 27, dos tienen
+señal y dos no. De las ocho del art. 287 bis, cuatro tienen señal.
+
+El recall sobre lo cubierto lo deja ver: 1,000 en lavado frente a 0,500 en
+corrupción. Cuando una señal existe, ambos controles detectan; la diferencia está
+en cuántas conductas quedaron sin señal, no en la calidad de la detección.
+
+Precisión 1,000 en el lote E tampoco es un logro del control: el lote tiene tres
+controles negativos y ninguno produjo falso positivo, lo que con tres casos es
+más una ausencia de evidencia que una evidencia de ausencia. Se reporta con esa
+advertencia.
+
+### Las dos omisiones del lote E, y por qué se cuentan
+
+- **LE-03, triangulación de pago.** La derivación la identificó como candidata y
+  el dato que la soportaría —el RUT del contrato frente al RUT del pago— no está
+  modelado. Omisión por dato ausente, no por descuido.
+- **El dolo.** El art. 27 exige actuar «a sabiendas». Ningún dato contiene un
+  estado mental. Se cuenta como omisión por la misma razón que el beneficio en el
+  lote B: si sólo se midiera lo que un CSV puede contener, el recall mediría la
+  cobertura del archivo y no la del sistema.
+
+Las dos refuerzan la formulación de la derivación §3: **las señales no observan el
+delito, observan circunstancias objetivas correlacionadas con él.**

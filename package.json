@@ -39,7 +39,7 @@
 		"db:generate": "turbo run db:generate -F @capstone-src/db --",
 		"db:migrate": "turbo run db:migrate -F @capstone-src/db --",
 		"db:local": "turbo run db:local -F @capstone-src/db --",
-		"evaluar": "bun run datasets/evaluacion/harness.ts",
+		"evaluar": "bun run datasets/evaluacion/harness.ts lote-b-ground-truth.json lote-e-ground-truth.json",
 		"verificar-dataset": "bun run datasets/demo/verificar.ts",
 		"check": "biome check --write .",
 		"db:reset-demo": "turbo run db:reset-demo -F @capstone-src/db --"

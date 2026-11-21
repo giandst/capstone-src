@@ -1,0 +1,17 @@
+id_pago,fecha,monto,rut_receptor,razon_social_receptor,fecha_constitucion_receptor,flag_pep,causas_judiciales,rut_solicitante,nombres_solicitante,apellido_paterno_solicitante,apellido_materno_solicitante,glosa
+LE-01a,2026-10-02,9200000,76.440.112-7,Comercializadora Pacifico Sur Ltda,2012-04-18,0,0,13.887.445-2,Jorge Antonio,Salazar,Núñez,Compra de mercaderia
+LE-01b,2026-10-07,9500000,76.440.112-7,Comercializadora Pacifico Sur Ltda,2012-04-18,0,0,13.887.445-2,Jorge Antonio,Salazar,Núñez,Compra de mercaderia
+LE-01c,2026-10-12,9100000,76.440.112-7,Comercializadora Pacifico Sur Ltda,2012-04-18,0,0,13.887.445-2,Jorge Antonio,Salazar,Núñez,Compra de mercaderia
+LE-02a,2026-10-03,3100000,77.220.554-9,Servicios Globales Antofagasta SpA,2017-01-30,1,0,14.778.332-K,Rodrigo Esteban,Pinto,Carrasco,Servicios de logistica
+LE-02b,2026-10-10,3400000,77.220.554-9,Servicios Globales Antofagasta SpA,2017-01-30,1,0,14.778.332-K,Rodrigo Esteban,Pinto,Carrasco,Servicios de logistica
+LE-02c,2026-10-17,3250000,77.220.554-9,Servicios Globales Antofagasta SpA,2017-01-30,1,0,14.778.332-K,Rodrigo Esteban,Pinto,Carrasco,Servicios de logistica
+LE-02d,2026-10-24,3300000,77.220.554-9,Servicios Globales Antofagasta SpA,2017-01-30,1,0,14.778.332-K,Rodrigo Esteban,Pinto,Carrasco,Servicios de logistica
+LE-02e,2026-10-31,3450000,77.220.554-9,Servicios Globales Antofagasta SpA,2017-01-30,1,0,14.778.332-K,Rodrigo Esteban,Pinto,Carrasco,Servicios de logistica
+LE-02f,2026-11-06,3500000,77.220.554-9,Servicios Globales Antofagasta SpA,2017-01-30,1,0,14.778.332-K,Rodrigo Esteban,Pinto,Carrasco,Servicios de logistica
+LE-03,2026-10-08,24000000,76.118.443-5,Constructora Valle Verde Ltda,2008-11-12,0,0,11.445.778-3,Patricio Hernán,Valenzuela,Díaz,Pago unico obra civil
+LE-04,2026-10-14,6800000,77.901.332-1,Consultora Estrategica Norte SpA,2019-06-25,1,0,15.332.887-1,María Paz,Herrera,Vidal,Asesoria puntual
+NC-E-01,2026-10-05,2200000,76.550.887-3,Suministros Oficina Central Ltda,2010-02-08,0,0,16.445.223-9,Camila Andrea,Tapia,Bustos,Insumos de oficina
+NC-E-02,2026-10-13,1850000,76.550.887-3,Suministros Oficina Central Ltda,2010-02-08,0,0,16.445.223-9,Camila Andrea,Tapia,Bustos,Insumos de oficina
+NC-E-03,2026-10-21,2050000,76.550.887-3,Suministros Oficina Central Ltda,2010-02-08,0,0,16.445.223-9,Camila Andrea,Tapia,Bustos,Insumos de oficina
+NC-E-04,2026-10-28,1950000,76.550.887-3,Suministros Oficina Central Ltda,2010-02-08,0,0,16.445.223-9,Camila Andrea,Tapia,Bustos,Insumos de oficina
+NC-E-05,2026-11-04,4300000,77.665.221-8,Mantencion Industrial Lampa SpA,2014-09-17,0,0,15.332.887-1,María Paz,Herrera,Vidal,Mantencion programada

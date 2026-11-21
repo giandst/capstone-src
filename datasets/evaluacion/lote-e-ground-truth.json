@@ -1,0 +1,158 @@
+{
+	"lote": "E",
+	"nombre": "Lavado de activos — conductas derivadas de Ley 19.913 art. 27",
+	"dataset": "lote-e-lavado.csv",
+	"version": "1.0.0",
+	"creado": "2026-11-20",
+	"proposito": "Medir el segundo control del sistema con el mismo método que el primero. La metodología exige métricas POR CONTROL, no en agregado: la unidad de la afirmación es un control, porque un control es lo que produce la cadena de derivación. Medir sólo el primero mientras existe un segundo habría dejado la mitad del sistema sin evaluar.",
+	"control_evaluado": {
+		"codigo": "lav-pagos-01",
+		"delito": "lavado_de_activos",
+		"tipo_evento": "pago",
+		"umbral_alerta": 0.5,
+		"umbral_media": 0.5,
+		"umbral_alta": 0.8,
+		"parametros": {
+			"umbralAprobacion": 10000000,
+			"ventanaDias": 15,
+			"proporcionMinima": 0.7,
+			"minimoCompras": 3,
+			"limiteAgregado": 20000000,
+			"ventanaAgregacionDias": 90,
+			"minimoEventosAgregados": 4
+		},
+		"pesos": {
+			"fraccionamiento": 0.5,
+			"pep_involucrado": 0.25,
+			"agregacion_temporal": 0.25
+		}
+	},
+	"autoria": {
+		"fuente_de_los_casos": "Conductas típicas de Ley 19.913 art. 27, tomadas de derivacion-delitos.md §2, no del catálogo de señales.",
+		"separacion_lograda": "De fuente, igual que el lote B: los casos se construyeron recorriendo el tipo penal y preguntando qué rastro dejaría cada conducta en los pagos que salen de la organización.",
+		"separacion_NO_lograda": "De ignorancia. Quien escribió este lote conoce el catálogo. Vale la misma advertencia que el lote B: no sustituye al lote ciego de un tercero, que sigue siendo el único con peso evidencial pleno.",
+		"orden_declarado": "Las señales del control de lavado se implementaron el 2026-11-20 y este lote se escribió el mismo día, después. El lote C corrige esto."
+	},
+	"filas": [
+		{
+			"id_compra": "LE-01c",
+			"rol": "conducta",
+			"es_conducta_tipica": true,
+			"delito": "lavado_de_activos",
+			"conducta": "Fragmentar transferencias para mantenerlas bajo el umbral de reporte: tres pagos consecutivos a la misma contraparte, cada uno justo bajo los diez millones.",
+			"elemento_tipico": "Art. 27 letra a) — ocultar o disimular el origen, mediante operaciones que eluden el régimen de reporte",
+			"cubierta_por_diseno": true,
+			"senal_que_deberia_leerla": "fraccionamiento",
+			"nota": "Es la conducta típica central para esta plataforma y pesa 0,50, de modo que por sí sola alcanza el umbral. Detección esperada en banda media."
+		},
+		{
+			"id_compra": "LE-02f",
+			"rol": "conducta",
+			"es_conducta_tipica": true,
+			"delito": "lavado_de_activos",
+			"conducta": "Operar de forma sostenida a través de una contraparte políticamente expuesta, con montos individualmente modestos que sólo son materiales en conjunto.",
+			"elemento_tipico": "Art. 27 letra a) — ocultar el origen mediante una estructura de pagos que individualmente no llama la atención",
+			"cubierta_por_diseno": true,
+			"senal_que_deberia_leerla": "agregacion_temporal + pep_involucrado",
+			"nota": "Ninguna señal basta sola: la agregación pesa 0,25 y el PEP 0,25. Juntas alcanzan exactamente el umbral. Es el caso que justifica que la agregación exista."
+		},
+		{
+			"id_compra": "LE-03",
+			"rol": "conducta",
+			"es_conducta_tipica": true,
+			"delito": "lavado_de_activos",
+			"conducta": "Un pago único de monto alto a una contraparte sin relación acreditada con la operación que lo origina.",
+			"elemento_tipico": "Art. 27 letra a) — ocultar el origen",
+			"cubierta_por_diseno": false,
+			"senal_que_deberia_leerla": "triangulación de pago, candidata en derivacion-delitos.md §2.2, NO implementada: el dato que la soportaría —el RUT del contrato frente al RUT del pago— no está modelado",
+			"nota": "Omisión por dato no modelado. Un pago único grande no fracciona ni agrega, y el sistema guarda silencio. Es la brecha declarada de este control."
+		},
+		{
+			"id_compra": null,
+			"rol": "conducta",
+			"es_conducta_tipica": true,
+			"delito": "lavado_de_activos",
+			"conducta": "Conocer el origen ilícito de los bienes.",
+			"elemento_tipico": "Art. 27 — el tipo exige actuar «a sabiendas»",
+			"cubierta_por_diseno": false,
+			"senal_que_deberia_leerla": null,
+			"sin_fila": true,
+			"nota": "No tiene fila porque no tiene rastro: el dolo es un estado mental y ningún dato lo contiene (derivacion-delitos.md §3). Se cuenta como omisión por la misma razón que el beneficio en el lote B: si sólo se midiera lo que un CSV puede contener, el recall mediría la cobertura del archivo y no la del sistema."
+		},
+		{
+			"id_compra": "LE-04",
+			"rol": "control_negativo",
+			"es_conducta_tipica": false,
+			"tipo_de_control": "dispara legítimamente una señal",
+			"conducta": "Un pago único a una consultora cuya contraparte está marcada como políticamente expuesta, sin patrón de fragmentación ni de agregación.",
+			"nota": "pep_involucrado dispara con razón y el sistema correctamente no levanta alerta: 0,25 no alcanza el umbral. Ser una contraparte expuesta no es en sí mismo una conducta."
+		},
+		{
+			"id_compra": "NC-E-04",
+			"rol": "control_negativo",
+			"es_conducta_tipica": false,
+			"tipo_de_control": "patrón legítimo que roza una señal",
+			"conducta": "Compras recurrentes de insumos de oficina al mismo proveedor, cuatro pagos pequeños en un mes.",
+			"nota": "Son cuatro eventos en la ventana, el mínimo que exige la agregación, pero suman ocho millones y el límite agregado son veinte. Correctamente silencioso."
+		},
+		{
+			"id_compra": "NC-E-05",
+			"rol": "control_negativo",
+			"es_conducta_tipica": false,
+			"tipo_de_control": "pago legítimo",
+			"conducta": "Pago único de mantención programada a un proveedor antiguo, sin exposición política.",
+			"nota": "Ninguna señal dispara. Negativo limpio."
+		},
+		{
+			"id_compra": "LE-01a",
+			"rol": "contexto",
+			"nota": "Historial del fraccionamiento en LE-01c."
+		},
+		{
+			"id_compra": "LE-01b",
+			"rol": "contexto",
+			"nota": "Historial del fraccionamiento en LE-01c."
+		},
+		{
+			"id_compra": "LE-02a",
+			"rol": "contexto",
+			"nota": "Historial de la agregación en LE-02f."
+		},
+		{
+			"id_compra": "LE-02b",
+			"rol": "contexto",
+			"nota": "Historial de la agregación en LE-02f."
+		},
+		{
+			"id_compra": "LE-02c",
+			"rol": "contexto",
+			"nota": "Historial de la agregación en LE-02f."
+		},
+		{
+			"id_compra": "LE-02d",
+			"rol": "contexto",
+			"nota": "Historial de la agregación en LE-02f."
+		},
+		{
+			"id_compra": "LE-02e",
+			"rol": "contexto",
+			"nota": "Historial de la agregación en LE-02f."
+		},
+		{
+			"id_compra": "NC-E-01",
+			"rol": "contexto",
+			"nota": "Historial del patrón legítimo en NC-E-04."
+		},
+		{
+			"id_compra": "NC-E-02",
+			"rol": "contexto",
+			"nota": "Historial del patrón legítimo en NC-E-04."
+		},
+		{
+			"id_compra": "NC-E-03",
+			"rol": "contexto",
+			"nota": "Historial del patrón legítimo en NC-E-04."
+		}
+	],
+	"limitacion_declarada": "Mide si las señales detectan las conductas del art. 27 TAL COMO FUERON DERIVADAS, no si detectan lavado real. Dos de las cuatro conductas no las lee ninguna señal implementada: la triangulación, por un dato no modelado, y el dolo, porque ningún dato contiene un estado mental. Ambas se cuentan como omisiones a propósito."
+}

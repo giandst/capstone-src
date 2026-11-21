@@ -5,6 +5,28 @@
 	"version": "1.0.0",
 	"creado": "2026-10-08",
 	"proposito": "Medir si el sistema detecta las conductas tipicas tal como fueron derivadas de la ley, incluyendo aquellas que por diseno no puede ver. Las omisiones son un hallazgo, no un defecto.",
+	"control_evaluado": {
+		"codigo": "cep-compras-01",
+		"delito": "corrupcion_entre_particulares",
+		"tipo_evento": "compra",
+		"umbral_alerta": 0.5,
+		"umbral_media": 0.4,
+		"umbral_alta": 0.7,
+		"parametros": {
+			"umbralAprobacion": 5000000,
+			"minimoOferentes": 2,
+			"maximoDiasConstitucion": 90,
+			"ventanaDias": 30,
+			"proporcionMinima": 0.8,
+			"minimoCompras": 3
+		},
+		"pesos": {
+			"adjudicacion_sin_competencia": 0.35,
+			"proveedor_recientemente_constituido": 0.3,
+			"apellido_compartido_con_solicitante": 0.2,
+			"fraccionamiento": 0.15
+		}
+	},
 	"autoria": {
 		"fuente_de_los_casos": "Conductas tipicas de CP art. 287 bis / 287 ter y Ley 19.913 art. 27, tomadas de derivacion-delitos.md (Fase 1), no del catalogo de senales.",
 		"separacion_lograda": "De fuente: los casos se construyeron recorriendo los elementos tipicos del delito y preguntando que rastro dejaria cada uno, no revisando que senales existen.",

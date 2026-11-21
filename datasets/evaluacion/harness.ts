@@ -19,32 +19,33 @@ import type {
 
 const DIR = new URL(".", import.meta.url).pathname;
 
-/** Mirrors the seeded definition so the harness needs no database. */
-const DEFINICION: DefinicionControl = {
-	id: "control-cep-compras-01",
-	codigo: "cep-compras-01",
-	nombre: "Favorecimiento de un oferente en compras",
-	delito: "corrupcion_entre_particulares",
-	tipoEvento: "compra",
-	umbralAlerta: 0.5,
-	umbralMedia: 0.4,
-	umbralAlta: 0.7,
-	parametros: {
-		umbralAprobacion: 5_000_000,
-		minimoOferentes: 2,
-		maximoDiasConstitucion: 90,
-		ventanaDias: 30,
-		proporcionMinima: 0.8,
-		minimoCompras: 3,
-	},
-	version: 1,
-	senales: [
-		{ codigo: "adjudicacion_sin_competencia", peso: 0.35, orden: 1 },
-		{ codigo: "proveedor_recientemente_constituido", peso: 0.3, orden: 2 },
-		{ codigo: "apellido_compartido_con_solicitante", peso: 0.2, orden: 3 },
-		{ codigo: "fraccionamiento", peso: 0.15, orden: 4 },
-	],
-};
+/**
+ * The control under test comes from the ground-truth file, not from here.
+ *
+ * The methodology requires metrics **per control**, and there is more than one
+ * control now. Hardcoding a definition would have quietly kept measuring the
+ * first one forever while the system grew a second.
+ */
+function definicionDesde(gt: LoteGT): DefinicionControl {
+	const c = gt.control_evaluado;
+	return {
+		id: `control-${c.codigo}`,
+		codigo: c.codigo,
+		nombre: c.codigo,
+		delito: c.delito as DefinicionControl["delito"],
+		tipoEvento: c.tipo_evento as DefinicionControl["tipoEvento"],
+		umbralAlerta: c.umbral_alerta,
+		umbralMedia: c.umbral_media,
+		umbralAlta: c.umbral_alta,
+		parametros: c.parametros,
+		version: 1,
+		senales: Object.entries(c.pesos).map(([codigo, peso], i) => ({
+			codigo,
+			peso,
+			orden: i + 1,
+		})),
+	};
+}
 
 type Rol = "conducta" | "control_negativo" | "contexto";
 
@@ -63,6 +64,16 @@ interface LoteGT {
 	lote: string;
 	nombre: string;
 	dataset: string;
+	control_evaluado: {
+		codigo: string;
+		delito: string;
+		tipo_evento: string;
+		umbral_alerta: number;
+		umbral_media: number;
+		umbral_alta: number;
+		parametros: Record<string, number>;
+		pesos: Record<string, number>;
+	};
 	filas: FilaGT[];
 	limitacion_declarada: string;
 	autoria?: Record<string, string>;
@@ -79,13 +90,16 @@ function parseCsv(texto: string): Array<Record<string, string>> {
 	});
 }
 
-function aEvento(fila: Record<string, string>): EventoEvaluable {
+function aEvento(
+	fila: Record<string, string>,
+	tipo: EventoEvaluable["tipo"] = "compra",
+): EventoEvaluable {
 	return {
-		id: fila.id_compra,
-		tipo: "compra",
+		id: fila.id_compra ?? fila.id_pago,
+		tipo,
 		fecha: new Date(fila.fecha),
 		monto: Number(fila.monto),
-		proveedorRut: fila.rut_proveedor,
+		proveedorRut: fila.rut_proveedor ?? fila.rut_receptor,
 		solicitanteRut: fila.rut_solicitante,
 		aprobadorRut: fila.rut_aprobador,
 		datos: fila.n_oferentes ? { n_oferentes: Number(fila.n_oferentes) } : {},
@@ -94,11 +108,13 @@ function aEvento(fila: Record<string, string>): EventoEvaluable {
 
 function aProveedor(fila: Record<string, string>): ProveedorEvaluable {
 	return {
-		rut: fila.rut_proveedor,
-		razonSocial: fila.razon_social_proveedor,
+		rut: fila.rut_proveedor ?? fila.rut_receptor,
+		razonSocial: fila.razon_social_proveedor ?? fila.razon_social_receptor,
 		fechaConstitucion: fila.fecha_constitucion_proveedor
 			? new Date(fila.fecha_constitucion_proveedor)
-			: null,
+			: fila.fecha_constitucion_receptor
+				? new Date(fila.fecha_constitucion_receptor)
+				: null,
 		flagPep: fila.flag_pep === "1",
 		causasJudiciales: Number(fila.causas_judiciales || 0),
 	};
@@ -128,9 +144,11 @@ interface Medicion {
 
 async function medirLote(archivoGt: string) {
 	const gt: LoteGT = JSON.parse(await Bun.file(`${DIR}${archivoGt}`).text());
+	const definicion = definicionDesde(gt);
 	const filasCsv = parseCsv(await Bun.file(`${DIR}${gt.dataset}`).text());
-	const eventos = filasCsv.map(aEvento);
-	const porId = new Map(filasCsv.map((f) => [f.id_compra, f]));
+	const eventos = filasCsv.map((f) => aEvento(f, definicion.tipoEvento));
+	// Cada tipo de evento trae su propia columna de identificador.
+	const porId = new Map(filasCsv.map((f) => [f.id_compra ?? f.id_pago, f]));
 
 	const mediciones: Medicion[] = [];
 
@@ -165,7 +183,7 @@ async function medirLote(archivoGt: string) {
 			);
 		}
 
-		const evento = aEvento(fila);
+		const evento = aEvento(fila, definicion.tipoEvento);
 		const historial = eventos.filter(
 			(e) =>
 				e.proveedorRut === evento.proveedorRut &&
@@ -181,7 +199,7 @@ async function medirLote(archivoGt: string) {
 			parametros: {},
 		};
 
-		const r = puntuar(DEFINICION, ctx);
+		const r = puntuar(definicion, ctx);
 		const disparadas = r.breakdown
 			.filter((c) => c.disparo)
 			.map((c) => c.codigo);
@@ -208,7 +226,7 @@ async function medirLote(archivoGt: string) {
 		});
 	}
 
-	return { gt, mediciones };
+	return { gt, mediciones, definicion };
 }
 
 function tasa(numerador: number, denominador: number): string {
@@ -216,11 +234,15 @@ function tasa(numerador: number, denominador: number): string {
 	return (numerador / denominador).toFixed(3);
 }
 
-function imprimirLote(gt: LoteGT, mediciones: Medicion[]) {
+function imprimirLote(
+	gt: LoteGT,
+	mediciones: Medicion[],
+	definicion: DefinicionControl,
+) {
 	console.log(`\n${"═".repeat(78)}`);
 	console.log(`LOTE ${gt.lote} — ${gt.nombre}`);
 	console.log(
-		`control: ${DEFINICION.codigo} v${DEFINICION.version}  ·  umbral de alerta ${DEFINICION.umbralAlerta}`,
+		`control: ${definicion.codigo}  ·  ${definicion.delito}  ·  evento ${definicion.tipoEvento}  ·  umbral ${definicion.umbralAlerta}`,
 	);
 	console.log("═".repeat(78));
 
@@ -292,7 +314,7 @@ function imprimirLote(gt: LoteGT, mediciones: Medicion[]) {
 		);
 		for (const m of vistasSinAlerta) {
 			console.log(
-				`  ${m.id.padEnd(13)} score ${m.score.toFixed(2)} < ${DEFINICION.umbralAlerta}  (${m.disparadas.join(", ")})`,
+				`  ${m.id.padEnd(13)} score ${m.score.toFixed(2)} < ${definicion.umbralAlerta}  (${m.disparadas.join(", ")})`,
 			);
 		}
 		console.log(
@@ -324,8 +346,8 @@ const archivos = process.argv.slice(2);
 const objetivos = archivos.length ? archivos : ["lote-b-ground-truth.json"];
 
 for (const archivo of objetivos) {
-	const { gt, mediciones } = await medirLote(archivo);
-	imprimirLote(gt, mediciones);
+	const { gt, mediciones, definicion } = await medirLote(archivo);
+	imprimirLote(gt, mediciones, definicion);
 }
 
 console.log(`\n${"═".repeat(78)}`);
