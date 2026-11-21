@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { queryClient } from "@/utils/trpc";
 import Loader from "./loader";
 import { Logo } from "./logo";
 
@@ -64,8 +65,9 @@ export default function SignInForm({
 				},
 				{
 					onSuccess: () => {
+						queryClient.clear();
 						navigate({
-							to: "/dashboard",
+							to: "/alertas",
 						});
 						toast.success("Sesión iniciada");
 					},
@@ -90,7 +92,12 @@ export default function SignInForm({
 		await authClient.signIn.email(
 			{ email: perfil.correo, password: "demo1234" },
 			{
-				onSuccess: () => navigate({ to: perfil.destino }),
+				onSuccess: () => {
+					// La sesión cambió: todo lo cacheado pertenece al usuario anterior,
+					// incluido su rol. Sin esto la interfaz muestra el rol equivocado.
+					queryClient.clear();
+					navigate({ to: perfil.destino });
+				},
 				onError: (error) => {
 					setSigningIn(null);
 					toast.error(error.error.message || error.error.statusText);

@@ -12,10 +12,15 @@ import { Skeleton } from "@capstone-src/ui/components/skeleton";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { authClient } from "@/lib/auth-client";
+import { useRol } from "@/lib/rol";
+import { queryClient } from "@/utils/trpc";
+
+import { ROLES_ETIQUETA } from "./mpd";
 
 export default function UserMenu() {
 	const navigate = useNavigate();
 	const { data: session, isPending } = authClient.useSession();
+	const { rol } = useRol();
 
 	if (isPending) {
 		return <Skeleton className="h-9 w-24" />;
@@ -24,36 +29,41 @@ export default function UserMenu() {
 	if (!session) {
 		return (
 			<Link to="/login">
-				<Button variant="outline">Sign In</Button>
+				<Button variant="outline">Ingresar</Button>
 			</Link>
 		);
 	}
 
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger render={<Button variant="outline" />}>
+			<DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
 				{session.user.name}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className="bg-card">
 				<DropdownMenuGroup>
-					<DropdownMenuLabel>My Account</DropdownMenuLabel>
+					<DropdownMenuLabel className="font-normal">
+						<div className="font-medium">{session.user.name}</div>
+						<div className="text-muted-foreground text-xs">
+							{rol ? ROLES_ETIQUETA[rol] : session.user.email}
+						</div>
+					</DropdownMenuLabel>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem>{session.user.email}</DropdownMenuItem>
 					<DropdownMenuItem
 						variant="destructive"
 						onClick={() => {
 							authClient.signOut({
 								fetchOptions: {
 									onSuccess: () => {
-										navigate({
-											to: "/",
-										});
+										// Lo cacheado es de la sesión que termina: su rol, su cola
+										// y sus cifras. Dejarlo sería mostrárselo al siguiente.
+										queryClient.clear();
+										navigate({ to: "/login" });
 									},
 								},
 							});
 						}}
 					>
-						Sign Out
+						Cerrar sesión
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 			</DropdownMenuContent>
