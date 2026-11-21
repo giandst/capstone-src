@@ -4,10 +4,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { BandaTag, EstadoTag, FamiliaTag } from "@/components/mpd";
+import { exigirRol } from "@/lib/guarda";
 import { queryClient, trpc } from "@/utils/trpc";
 
 export const Route = createFileRoute("/_auth/controles/$codigo")({
 	component: RouteComponent,
+	beforeLoad: () => exigirRol("encargado"),
 });
 
 function RouteComponent() {

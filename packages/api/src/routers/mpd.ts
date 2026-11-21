@@ -8,6 +8,7 @@ import {
 	DELITOS,
 	evento,
 	loteIngesta,
+	perfil,
 	persona,
 	proveedor,
 	revision,
@@ -15,7 +16,7 @@ import {
 	TIPOS_EVENTO,
 } from "@capstone-src/db/schema/mpd";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -163,11 +164,30 @@ export const mpdRouter = router({
 					})
 					.optional(),
 			)
-			.query(async ({ input }) => {
+			.query(async ({ ctx, input }) => {
 				const filtros = [
 					input?.estado ? eq(alerta.estado, input.estado) : undefined,
 					input?.banda ? eq(alerta.banda, input.banda) : undefined,
 				].filter((f): f is ReturnType<typeof eq> => f !== undefined);
+
+				// El comité de ética interviene sobre lo escalado y nada más. Darle la
+				// cola completa le mostraría casos que no le competen, incluidos los que
+				// el encargado todavía está trabajando. Ve lo escalado y lo que él mismo
+				// resolvió, que es su propio historial.
+				if (ctx.rol === "comite") {
+					const suyas = await db
+						.selectDistinct({ alertaId: revision.alertaId })
+						.from(revision)
+						.innerJoin(perfil, eq(revision.actorId, perfil.userId))
+						.where(eq(perfil.rol, "comite"));
+					const ids = suyas.map((f) => f.alertaId);
+
+					filtros.push(
+						(ids.length > 0
+							? or(eq(alerta.estado, "escalada"), inArray(alerta.id, ids))
+							: eq(alerta.estado, "escalada")) as ReturnType<typeof eq>,
+					);
+				}
 
 				const filas = await db
 					.select({
@@ -202,7 +222,7 @@ export const mpdRouter = router({
 		 */
 		detalle: lecturaProcedure
 			.input(z.object({ id: z.string().min(1) }))
-			.query(async ({ input }) => {
+			.query(async ({ ctx, input }) => {
 				const cabecera = await db
 					.select({
 						id: alerta.id,
@@ -237,6 +257,27 @@ export const mpdRouter = router({
 						code: "NOT_FOUND",
 						message: "Alerta no encontrada",
 					});
+				}
+
+				// La misma competencia que en la cola: sin esto, el comité alcanzaría por
+				// URL directa una alerta que la cola no le muestra.
+				if (ctx.rol === "comite" && fila.estado !== "escalada") {
+					const intervino = await db
+						.select({ id: revision.id })
+						.from(revision)
+						.innerJoin(perfil, eq(revision.actorId, perfil.userId))
+						.where(
+							and(eq(revision.alertaId, input.id), eq(perfil.rol, "comite")),
+						)
+						.limit(1);
+
+					if (intervino.length === 0) {
+						throw new TRPCError({
+							code: "FORBIDDEN",
+							message:
+								"El comité de ética accede a las alertas escaladas y a las que ha resuelto.",
+						});
+					}
 				}
 
 				const eventoFila = await db
@@ -504,7 +545,7 @@ export const mpdRouter = router({
 	controles: router({
 		/** The senal library the authoring form picks from. Only codigos the engine can
 		 *  actually execute are offered. */
-		catalogoSenales: lecturaProcedure.query(async () => {
+		catalogoSenales: encargadoProcedure.query(async () => {
 			const registrados = new Set(codigosRegistrados());
 			const filas = await db.select().from(senal).orderBy(asc(senal.nombre));
 			return filas

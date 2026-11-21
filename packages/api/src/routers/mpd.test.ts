@@ -458,3 +458,59 @@ describe("el enriquecimiento que se muestra es el del momento, no el de hoy", ()
 		}
 	});
 });
+
+describe("competencia del comité: ve lo escalado, no la cola completa", () => {
+	test("el encargado ve toda la cola", async () => {
+		const todas = await llamar("encargado").mpd.alertas.listar({});
+		expect(todas.length).toBeGreaterThan(1);
+	});
+
+	test("el comité ve menos que el encargado, y sólo lo que le compete", async () => {
+		const todas = await llamar("encargado").mpd.alertas.listar({});
+		const suyas = await llamar("comite").mpd.alertas.listar({});
+
+		expect(suyas.length).toBeLessThan(todas.length);
+		// Cada una está escalada o lleva una intervención del comité.
+		const detalles = await Promise.all(
+			suyas.map((a: { id: string }) =>
+				llamar("comite").mpd.alertas.detalle({ id: a.id }),
+			),
+		);
+		for (const d of detalles) {
+			const intervino = d.revisiones.some(
+				(r: { actorId: string }) => r.actorId === "u-comite",
+			);
+			expect(d.alerta.estado === "escalada" || intervino).toBe(true);
+		}
+	});
+
+	test("el auditor sigue viendo la cola completa: es el punto de su rol", async () => {
+		const todas = await llamar("encargado").mpd.alertas.listar({});
+		const delAuditor = await llamar("auditor").mpd.alertas.listar({});
+		expect(delAuditor.length).toBe(todas.length);
+	});
+
+	test("el comité no alcanza por URL directa una alerta que su cola no muestra", async () => {
+		const todas = await llamar("encargado").mpd.alertas.listar({});
+		const suyas = await llamar("comite").mpd.alertas.listar({});
+		const suyasIds = new Set(suyas.map((a: { id: string }) => a.id));
+		const ajena = todas.find((a: { id: string }) => !suyasIds.has(a.id));
+
+		expect(ajena).toBeDefined();
+		await expect(
+			llamar("comite").mpd.alertas.detalle({ id: ajena.id }),
+		).rejects.toThrow(/alertas escaladas y a las que ha resuelto/);
+	});
+
+	test("el catálogo de señales es de quien autora controles", async () => {
+		const delEncargado =
+			await llamar("encargado").mpd.controles.catalogoSenales();
+		expect(delEncargado.length).toBeGreaterThan(0);
+
+		for (const rol of ["comite", "auditor"] as const) {
+			await expect(llamar(rol).mpd.controles.catalogoSenales()).rejects.toThrow(
+				/requiere el rol encargado/,
+			);
+		}
+	});
+});

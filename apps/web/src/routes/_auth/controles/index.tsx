@@ -2,10 +2,12 @@ import { buttonVariants } from "@capstone-src/ui/components/button";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { exigirRol } from "@/lib/guarda";
 import { trpc } from "@/utils/trpc";
 
 export const Route = createFileRoute("/_auth/controles/")({
 	component: RouteComponent,
+	beforeLoad: () => exigirRol("encargado"),
 });
 
 function RouteComponent() {
