@@ -29,11 +29,14 @@ function RouteComponent() {
 	const cerradas = filas.filter(
 		(a) => a.estado === "cerrada" || a.estado === "descartada",
 	);
+	const escaladas = filas.filter((a) => a.estado === "escalada");
 	const altas = filas.filter((a) => a.banda === "alta");
 	const expuesto = filas.reduce((t, a) => t + a.eventoMonto, 0);
 
 	// Lo que el modelo deja sin atender: es la cifra que un auditor mira primero.
-	const pendientes = abiertas.length + enRevision.length;
+	// Las escaladas cuentan como pendientes aunque no las resuelva el encargado:
+	// desde el punto de vista del modelo siguen sin resolución.
+	const pendientes = abiertas.length + enRevision.length + escaladas.length;
 
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
@@ -47,9 +50,9 @@ function RouteComponent() {
 
 			<section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				<Tarjeta
-					etiqueta="Alertas sin resolver"
+					etiqueta="Sin resolver"
 					valor={pendientes}
-					detalle={`${abiertas.length} abiertas · ${enRevision.length} en revisión`}
+					detalle={`${abiertas.length} abiertas · ${enRevision.length} en revisión · ${escaladas.length} escaladas`}
 					alerta={pendientes > 0}
 				/>
 				<Tarjeta
@@ -133,6 +136,38 @@ function RouteComponent() {
 				</div>
 
 				<div className="space-y-3 rounded-lg border p-4">
+					{escaladas.length > 0 && (
+						<div className="space-y-2 rounded-md bg-orange-500/10 p-3">
+							<div className="flex items-center justify-between gap-2">
+								<span className="font-medium text-sm">
+									{escaladas.length === 1
+										? "1 alerta en el comité de ética"
+										: `${escaladas.length} alertas en el comité de ética`}
+								</span>
+							</div>
+							<ul className="space-y-1 text-sm">
+								{escaladas.map((a) => (
+									<li
+										key={a.id}
+										className="flex items-center justify-between gap-2"
+									>
+										<span className="tabular-nums">{a.score.toFixed(2)}</span>
+										<span className="flex-1 truncate text-muted-foreground text-xs">
+											{a.proveedorRazonSocial}
+										</span>
+										<Link
+											to="/alertas/$id"
+											params={{ id: a.id }}
+											className="shrink-0 text-xs hover:underline"
+										>
+											Ver →
+										</Link>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+
 					<h2 className="font-medium">Prioridad de revisión</h2>
 					{abiertas.length === 0 && enRevision.length === 0 ? (
 						<p className="text-muted-foreground text-sm">

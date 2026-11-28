@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { BandaTag, ESTADOS, EstadoTag, formatearMonto } from "@/components/mpd";
+import { useRol } from "@/lib/rol";
 import { trpc } from "@/utils/trpc";
 
 export const Route = createFileRoute("/_auth/alertas/")({
@@ -12,34 +13,71 @@ export const Route = createFileRoute("/_auth/alertas/")({
 
 type Estado = (typeof ESTADOS)[number];
 
+/** Estados sin resolver, que son los que esperan trabajo de alguien. */
+const PENDIENTES: Estado[] = ["abierta", "en_revision", "escalada"];
+
 function RouteComponent() {
-	const [estado, setEstado] = useState<Estado | undefined>("abierta");
-	const alertas = useQuery(trpc.mpd.alertas.listar.queryOptions({ estado }));
+	const { isComite, isAuditor } = useRol();
+
+	// Una sola consulta sin filtro y el filtrado en el cliente: así cada botón
+	// puede mostrar cuántas hay en su estado. Con un filtro en el servidor, un
+	// estado vacío era indistinguible de un estado inexistente, y una alerta
+	// escalada desaparecía sin dejar rastro de dónde quedó.
+	const alertas = useQuery(trpc.mpd.alertas.listar.queryOptions({}));
+	const todas = alertas.data ?? [];
+
+	const conteos = Object.fromEntries(
+		ESTADOS.map((e) => [e, todas.filter((a) => a.estado === e).length]),
+	) as Record<Estado, number>;
+
+	// El comité trabaja lo escalado, de modo que arrancar en «abierta» le dejaba
+	// la cola vacía. El auditor revisa todo. Los demás parten por lo abierto.
+	const [filtro, setFiltro] = useState<Estado | "todas" | "pendientes">(
+		isComite || isAuditor ? "todas" : "pendientes",
+	);
+
+	const visibles =
+		filtro === "todas"
+			? todas
+			: filtro === "pendientes"
+				? todas.filter((a) => PENDIENTES.includes(a.estado as Estado))
+				: todas.filter((a) => a.estado === filtro);
+
+	const pendientes = todas.filter((a) =>
+		PENDIENTES.includes(a.estado as Estado),
+	).length;
 
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
 			<header className="space-y-1">
 				<h1 className="font-semibold text-2xl">Cola de alertas</h1>
-				<p className="text-muted-foreground text-sm">Ordenadas por puntaje.</p>
+				<p className="text-muted-foreground text-sm">
+					{todas.length} en total · {pendientes} sin resolver
+				</p>
 			</header>
 
 			<div className="flex flex-wrap gap-2">
-				<Button
-					size="sm"
-					variant={estado === undefined ? "default" : "outline"}
-					onClick={() => setEstado(undefined)}
-				>
-					Todas
-				</Button>
+				<Filtro
+					activo={filtro === "pendientes"}
+					onClick={() => setFiltro("pendientes")}
+					etiqueta="Sin resolver"
+					cantidad={pendientes}
+				/>
+				<Filtro
+					activo={filtro === "todas"}
+					onClick={() => setFiltro("todas")}
+					etiqueta="Todas"
+					cantidad={todas.length}
+				/>
+				<span className="mx-1 w-px self-stretch bg-border" />
 				{ESTADOS.map((e) => (
-					<Button
+					<Filtro
 						key={e}
-						size="sm"
-						variant={estado === e ? "default" : "outline"}
-						onClick={() => setEstado(e)}
-					>
-						{e.replace("_", " ")}
-					</Button>
+						activo={filtro === e}
+						onClick={() => setFiltro(e)}
+						etiqueta={e.replace("_", " ")}
+						cantidad={conteos[e]}
+					/>
 				))}
 			</div>
 
@@ -47,36 +85,51 @@ function RouteComponent() {
 				<p className="text-muted-foreground text-sm">Cargando…</p>
 			)}
 
-			{alertas.data?.length === 0 && (
+			{!alertas.isLoading && visibles.length === 0 && (
 				<div className="rounded-lg border border-dashed p-8 text-center">
 					<p className="text-muted-foreground text-sm">
-						Sin alertas en este estado. Ingresa un CSV de compras para
-						generarlas.
+						{todas.length === 0
+							? isComite
+								? "No hay alertas escaladas pendientes de resolución."
+								: "Sin alertas registradas."
+							: "Sin alertas en este estado."}
 					</p>
-					<Link
-						to="/ingesta"
-						className={buttonVariants({ size: "sm", className: "mt-3" })}
-					>
-						Ir a ingesta
-					</Link>
+					{todas.length === 0 && !isComite && !isAuditor && (
+						<Link
+							to="/ingesta"
+							className={buttonVariants({ size: "sm", className: "mt-3" })}
+						>
+							Cargar operaciones
+						</Link>
+					)}
+					{todas.length > 0 && (
+						<Button
+							size="sm"
+							variant="outline"
+							className="mt-3"
+							onClick={() => setFiltro("todas")}
+						>
+							Ver todas
+						</Button>
+					)}
 				</div>
 			)}
 
-			{alertas.data && alertas.data.length > 0 && (
+			{visibles.length > 0 && (
 				<div className="overflow-x-auto rounded-lg border">
 					<table className="w-full text-sm">
 						<thead className="border-b bg-muted/40 text-left">
 							<tr>
-								<th className="p-3 font-medium">Score</th>
-								<th className="p-3 font-medium">Proveedor</th>
-								<th className="p-3 font-medium">Compra</th>
+								<th className="p-3 font-medium">Puntaje</th>
+								<th className="p-3 font-medium">Contraparte</th>
+								<th className="p-3 font-medium">Operación</th>
 								<th className="p-3 font-medium">Control</th>
 								<th className="p-3 font-medium">Estado</th>
 								<th className="p-3" />
 							</tr>
 						</thead>
 						<tbody className="divide-y">
-							{alertas.data.map((a) => (
+							{visibles.map((a) => (
 								<tr key={a.id} className="hover:bg-muted/30">
 									<td className="p-3">
 										<div className="flex items-center gap-2">
@@ -118,7 +171,7 @@ function RouteComponent() {
 												variant: "outline",
 											})}
 										>
-											Revisar
+											Abrir
 										</Link>
 									</td>
 								</tr>
@@ -128,5 +181,36 @@ function RouteComponent() {
 				</div>
 			)}
 		</div>
+	);
+}
+
+/** Botón de filtro con la cantidad: un estado vacío se distingue de uno lleno. */
+function Filtro({
+	activo,
+	onClick,
+	etiqueta,
+	cantidad,
+}: {
+	activo: boolean;
+	onClick: () => void;
+	etiqueta: string;
+	cantidad: number;
+}) {
+	return (
+		<Button
+			size="sm"
+			variant={activo ? "default" : "outline"}
+			onClick={onClick}
+			// Un estado sin alertas se atenúa en lugar de desaparecer: saber que está
+			// vacío es información, y ocultarlo lo volvería invisible.
+			className={cantidad === 0 && !activo ? "opacity-50" : undefined}
+		>
+			{etiqueta}
+			<span
+				className={`ml-1.5 tabular-nums ${activo ? "opacity-80" : "text-muted-foreground"}`}
+			>
+				{cantidad}
+			</span>
+		</Button>
 	);
 }
