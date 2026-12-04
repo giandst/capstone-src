@@ -21,6 +21,12 @@ export function createAuth() {
 		trustedOrigins: [env.CORS_ORIGIN],
 		emailAndPassword: {
 			enabled: true,
+			// Registration stays open because provisioning the demo users goes through
+			// this endpoint. It is not what grants access: a rol comes from a perfil
+			// row, and an account without one is refused everything, down to reading
+			// the queue. The roles are appointments — the encargado de prevención is
+			// designated by the administración under Ley 20.393 art. 4 N°1 — so an
+			// account that registers itself gets no standing in the modelo.
 		},
 		secret: env.BETTER_AUTH_SECRET,
 		baseURL: env.BETTER_AUTH_URL,

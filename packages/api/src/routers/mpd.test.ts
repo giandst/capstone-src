@@ -26,12 +26,15 @@ process.env.CORS_ORIGIN ??= "http://localhost:3000";
 
 type Rol = "encargado" | "comite" | "auditor";
 
+// `rol` admite null a propósito: una cuenta sin perfil es un caso que hay que
+// poder probar, no uno que el tipo deba impedir expresar.
 // biome-ignore lint/suspicious/noExplicitAny: el caller se tipa en tiempo de ejecución
-let llamar: (rol: Rol, actor?: string) => any;
+let llamar: (rol: Rol | null, actor?: string) => any;
 // biome-ignore lint/suspicious/noExplicitAny: filas de la base en las aserciones
 let db: any;
 // biome-ignore lint/suspicious/noExplicitAny: tablas del esquema
 let schema: any;
+let rolDeUsuario: (userId: string) => Promise<Rol | null>;
 
 const CSV_COMPRAS = [
 	"id_compra,fecha,monto,rut_proveedor,razon_social_proveedor,fecha_constitucion_proveedor,flag_pep,causas_judiciales,n_oferentes,rut_solicitante,nombres_solicitante,apellido_paterno_solicitante,apellido_materno_solicitante,rut_aprobador,nombres_aprobador,apellido_paterno_aprobador,apellido_materno_aprobador",
@@ -60,6 +63,7 @@ beforeAll(async () => {
 	const { user } = await import("@capstone-src/db/schema/auth");
 	const { seedMpd } = await import("@capstone-src/db/seed/mpd");
 	const { appRouter } = await import("./index");
+	rolDeUsuario = (await import("../context")).rolDeUsuario;
 
 	await seedMpd();
 
@@ -81,7 +85,7 @@ beforeAll(async () => {
 			.onConflictDoUpdate({ target: schema.perfil.userId, set: { rol } });
 	}
 
-	llamar = (rol: Rol, actor = `u-${rol}`) =>
+	llamar = (rol: Rol | null, actor = `u-${rol}`) =>
 		appRouter.createCaller({
 			auth: null,
 			rol,
@@ -194,6 +198,67 @@ describe("autorización por rol", () => {
 		const e = await llamar("auditor").mpd.efectividad();
 		expect(e.resumen.alertasTotales).toBeGreaterThan(0);
 	});
+
+	// CAP-6: quien audita lee qué vigila un control, qué compone, cómo pesa y
+	// dónde están sus umbrales. La guarda de la ruta web llegó a negarle esta
+	// pantalla al auditor, que es el rol para el que la capacidad existe.
+	test("los tres roles leen la lista de controles y la ficha, con umbrales", async () => {
+		for (const rol of ["encargado", "comite", "auditor"] as const) {
+			const lista = await llamar(rol).mpd.controles.listar();
+			expect(lista.length, rol).toBeGreaterThan(0);
+
+			const f = await llamar(rol).mpd.controles.ficha({
+				codigo: lista[0].codigo,
+			});
+			expect(f.control.umbralAlerta, rol).toBeGreaterThan(0);
+			expect(f.control.umbralMedia, rol).toBeGreaterThan(0);
+			expect(f.control.umbralAlta, rol).toBeGreaterThan(0);
+			expect(f.senales.length, rol).toBeGreaterThan(0);
+			// El peso es la mitad de "cómo pesa": sin él la ficha no cumple CAP-6.
+			expect(f.senales[0].peso, rol).toBeGreaterThan(0);
+		}
+	});
+
+	// Esto antes concedía el rol de encargado. Una cuenta sin perfil quedaba
+	// operando el modelo completo, de modo que la ausencia de rol tiene que
+	// negar incluso la lectura.
+	test("una sesión sin rol asignado no accede a nada, ni de lectura", async () => {
+		const sinRol = llamar(null, "u-sin-perfil");
+
+		const operaciones: Array<[string, () => Promise<unknown>]> = [
+			["listar", () => sinRol.mpd.alertas.listar({})],
+			["efectividad", () => sinRol.mpd.efectividad()],
+			["controles", () => sinRol.mpd.controles.listar()],
+			[
+				"ingesta",
+				() =>
+					sinRol.mpd.ingesta.subir({
+						nombreArchivo: "x.csv",
+						contenido: "a,b\n1,2",
+						tipo: "compra",
+					}),
+			],
+		];
+
+		for (const [nombre, operacion] of operaciones) {
+			await expect(operacion(), nombre).rejects.toThrow(
+				/no tiene un rol asignado/,
+			);
+		}
+	});
+
+	// El caller de las otras pruebas recibe el rol ya resuelto, de modo que esto
+	// cubre el paso anterior: de dónde sale ese rol.
+	test("el rol sale del perfil, y sin perfil no sale ninguno", async () => {
+		expect(await rolDeUsuario("u-comite")).toBe("comite");
+		expect(await rolDeUsuario("u-auditor")).toBe("auditor");
+		expect(await rolDeUsuario("no-existe")).toBeNull();
+	});
+
+	test("miRol sí responde sin rol, para que la interfaz pueda decirlo", async () => {
+		const r = await llamar(null, "u-sin-perfil").miRol();
+		expect(r.rol).toBeNull();
+	});
 });
 
 describe("independencia: la regla depende del estado, no sólo del rol", () => {
@@ -258,6 +323,29 @@ describe("independencia: la regla depende del estado, no sólo del rol", () => {
 			(x: { accion: string }) => x.accion === "cerrar",
 		);
 		expect(cierre.actorId).toBe("u-comite");
+	});
+
+	// CAP-9: la acción registrada nombra a quien la hizo. El id ya estaba, pero
+	// la pantalla no mostraba actor alguno, y un rastro sin personas no contesta
+	// «quién revisó esto». El rol va junto al nombre porque es lo que hace legible
+	// la independencia: una misma alerta escalada por un rol y cerrada por otro.
+	test("el rastro nombra a cada actor y con qué rol intervino", async () => {
+		const d = await llamar("auditor").mpd.alertas.detalle({ id: escaladaId });
+
+		const porAccion = new Map(
+			d.revisiones.map((r: { accion: string }) => [r.accion, r]),
+		);
+		const escalar = porAccion.get("escalar");
+		const cerrar = porAccion.get("cerrar");
+
+		expect(escalar.actorNombre).toBe("u-encargado");
+		expect(escalar.actorRol).toBe("encargado");
+		expect(cerrar.actorNombre).toBe("u-comite");
+		expect(cerrar.actorRol).toBe("comite");
+
+		// Lo que vuelve legible la separación: dos roles distintos en la misma
+		// alerta, uno que escaló y otro que resolvió.
+		expect(escalar.actorRol).not.toBe(cerrar.actorRol);
 	});
 });
 

@@ -47,12 +47,14 @@ if (WEB_DIR) {
 	app.use("/*", serveStatic({ root: WEB_DIR }));
 
 	// The app routes on the client, so a path with no file behind it returns the
-	// index for the browser router to resolve. A request that looks like a file —
-	// it has an extension — gets a 404 instead: answering a missing asset with
-	// HTML hides the mistake.
+	// index for the browser router to resolve. Two kinds of path are excluded and
+	// get a 404 instead, because answering them with HTML hides the mistake: one
+	// that looks like a file, and one under an API prefix, where a mistyped route
+	// would otherwise come back as a 200 full of HTML for a caller expecting JSON.
 	app.get("*", (c, next) => {
 		const ruta = new URL(c.req.url).pathname;
 		if (/\.[a-z0-9]+$/i.test(ruta)) return next();
+		if (/^\/(api|trpc)\//.test(ruta)) return next();
 		return serveStatic({ root: WEB_DIR, path: "index.html" })(c, next);
 	});
 } else {

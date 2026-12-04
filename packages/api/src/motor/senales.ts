@@ -86,7 +86,7 @@ export const fraccionamiento: DetectorSenal = (ctx) => {
 	return {
 		disparo,
 		detalle: disparo
-			? `${cercanas.length} eventos a la misma contraparte en ${ventanaDias} dias, cada uno bajo el umbral (${umbral}), sumando ${suma}.`
+			? `${cercanas.length} eventos a la misma contraparte en ${ventanaDias} días, cada uno bajo el umbral (${umbral}), sumando ${suma}.`
 			: `${cercanas.length} evento(s) bajo el umbral en la ventana; se requieren ${minimoEventos}.`,
 		datos: {
 			comprasEnVentana: cercanas.length,
@@ -106,7 +106,7 @@ export const proveedorRecientementeConstituido: DetectorSenal = (ctx) => {
 		return noEvaluable("la compra no resuelve un proveedor");
 	}
 	if (!ctx.proveedor.fechaConstitucion) {
-		return noEvaluable("el proveedor no trae fecha de constitucion");
+		return noEvaluable("el proveedor no trae fecha de constitución");
 	}
 
 	const maximoDias = ctx.parametros.maximoDiasConstitucion ?? 90;
@@ -119,8 +119,8 @@ export const proveedorRecientementeConstituido: DetectorSenal = (ctx) => {
 	return {
 		disparo,
 		detalle: disparo
-			? `Proveedor constituido ${dias} dia(s) antes de la compra (limite ${maximoDias}).`
-			: `Proveedor constituido ${dias} dia(s) antes de la compra.`,
+			? `Proveedor constituido ${dias} día(s) antes de la compra (límite ${maximoDias}).`
+			: `Proveedor constituido ${dias} día(s) antes de la compra.`,
 		datos: { diasDesdeConstitucion: dias, maximoDias },
 	};
 };
@@ -152,7 +152,7 @@ export const apellidoCompartidoConSolicitante: DetectorSenal = (ctx) => {
 	return {
 		disparo,
 		detalle: disparo
-			? `La razon social del proveedor contiene el apellido "${coincidencias.join('", "')}" del solicitante.`
+			? `La razón social del proveedor contiene el apellido "${coincidencias.join('", "')}" del solicitante.`
 			: "Sin coincidencia de apellidos entre proveedor y solicitante.",
 		datos: { coincidencias },
 	};
@@ -176,8 +176,8 @@ export const pepInvolucrado: DetectorSenal = (ctx) => {
 	return {
 		disparo,
 		detalle: disparo
-			? `La contraparte ${ctx.proveedor.razonSocial} esta marcada como persona expuesta politicamente.`
-			: "La contraparte no esta marcada como persona expuesta politicamente.",
+			? `La contraparte ${ctx.proveedor.razonSocial} está marcada como persona expuesta políticamente.`
+			: "La contraparte no está marcada como persona expuesta políticamente.",
 		datos: { flagPep: ctx.proveedor.flagPep },
 	};
 };
@@ -222,8 +222,8 @@ export const agregacionTemporal: DetectorSenal = (ctx) => {
 	return {
 		disparo,
 		detalle: disparo
-			? `${enVentana.length} eventos a la misma contraparte en ${ventanaDias} dias suman ${suma}, sobre el limite agregado de ${limite}.`
-			: `${enVentana.length} evento(s) en ${ventanaDias} dias suman ${suma}; el limite agregado es ${limite} con minimo ${minimoEventos} eventos.`,
+			? `${enVentana.length} eventos a la misma contraparte en ${ventanaDias} días suman ${suma}, sobre el límite agregado de ${limite}.`
+			: `${enVentana.length} evento(s) en ${ventanaDias} días suman ${suma}; el límite agregado es ${limite} con mínimo ${minimoEventos} eventos.`,
 		datos: {
 			eventosEnVentana: enVentana.length,
 			suma,

@@ -1,4 +1,5 @@
 import { db } from "@capstone-src/db";
+import { user } from "@capstone-src/db/schema/auth";
 import {
 	alerta,
 	alertaSenal,
@@ -359,15 +360,40 @@ export const mpdRouter = router({
 					.where(eq(alertaSenal.alertaId, input.id))
 					.orderBy(asc(alertaSenal.orden));
 
+				// CAP-9: cada acción registrada nombra a quien la hizo. El id del actor
+				// está guardado desde el principio, pero un id no responde «quién
+				// revisó esto», que es la pregunta que el rastro existe para contestar.
+				// El rol va junto al nombre porque la independencia entre el encargado
+				// y el comité sólo se lee si se ve con qué rol actuó cada uno.
 				const revisiones = await db
-					.select()
+					.select({
+						id: revision.id,
+						alertaId: revision.alertaId,
+						accion: revision.accion,
+						justificacion: revision.justificacion,
+						createdAt: revision.createdAt,
+						actorId: revision.actorId,
+						actorNombre: user.name,
+						actorRol: perfil.rol,
+					})
 					.from(revision)
+					.leftJoin(user, eq(revision.actorId, user.id))
+					.leftJoin(perfil, eq(revision.actorId, perfil.userId))
 					.where(eq(revision.alertaId, input.id))
 					.orderBy(asc(revision.createdAt));
 
 				const casos = await db
-					.select()
+					.select({
+						id: caso.id,
+						delito: caso.delito,
+						resumen: caso.resumen,
+						createdAt: caso.createdAt,
+						abiertoPorNombre: user.name,
+						abiertoPorRol: perfil.rol,
+					})
 					.from(caso)
+					.leftJoin(user, eq(caso.abiertoPor, user.id))
+					.leftJoin(perfil, eq(caso.abiertoPor, perfil.userId))
 					.where(eq(caso.alertaId, input.id));
 
 				return {
@@ -529,9 +555,14 @@ export const mpdRouter = router({
 					createdAt: caso.createdAt,
 					score: alerta.score,
 					banda: alerta.banda,
+					estadoAlerta: alerta.estado,
+					abiertoPorNombre: user.name,
+					abiertoPorRol: perfil.rol,
 				})
 				.from(caso)
 				.innerJoin(alerta, eq(caso.alertaId, alerta.id))
+				.leftJoin(user, eq(caso.abiertoPor, user.id))
+				.leftJoin(perfil, eq(caso.abiertoPor, perfil.userId))
 				.orderBy(desc(caso.createdAt)),
 		),
 	}),

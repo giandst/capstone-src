@@ -11,12 +11,6 @@ export const appRouter = router({
 		rol: ctx.rol,
 		nombre: ctx.session.user.name,
 	})),
-	privateData: protectedProcedure.query(({ ctx }) => {
-		return {
-			message: "This is private",
-			user: ctx.session.user,
-		};
-	}),
 	mpd: mpdRouter,
 });
 export type AppRouter = typeof appRouter;

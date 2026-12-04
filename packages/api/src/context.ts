@@ -10,22 +10,28 @@ export type CreateContextOptions = {
 	context: HonoContext;
 };
 
+/**
+ * The rol of a user, read from their perfil.
+ *
+ * No perfil means no rol, and no rol means no access. This used to fall back to
+ * encargado, from when that was the only user that existed: with three roles
+ * that fallback handed the modelo to any account without a perfil. It lives in
+ * its own function so the line that grants or denies access can be tested
+ * without going through HTTP.
+ */
+export async function rolDeUsuario(userId: string): Promise<Rol | null> {
+	const row = await db.query.perfil.findFirst({
+		where: eq(perfil.userId, userId),
+	});
+	return row?.rol ?? null;
+}
+
 export async function createContext({ context }: CreateContextOptions) {
 	const session = await auth.api.getSession({
 		headers: context.req.raw.headers,
 	});
 
-	// The rol is resolved here rather than in each procedure, so the authorization
-	// rules live in one place.
-	let rol: Rol | null = null;
-	if (session?.user?.id) {
-		const row = await db.query.perfil.findFirst({
-			where: eq(perfil.userId, session.user.id),
-		});
-		// A user with no perfil row falls back to encargado: that was the role of the
-		// only user that existed before roles were introduced.
-		rol = row?.rol ?? "encargado";
-	}
+	const rol = session?.user?.id ? await rolDeUsuario(session.user.id) : null;
 
 	return {
 		auth: null,

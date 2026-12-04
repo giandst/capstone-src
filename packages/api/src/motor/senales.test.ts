@@ -115,12 +115,15 @@ describe("fraccionamiento — el rastro habilitante", () => {
 		minimoCompras: 3,
 	};
 
-	function serie(montos: number[], dias: number[]) {
-		return montos.map((monto, i) =>
+	// Pares [monto, días hacia atrás] en lugar de dos arreglos paralelos: con la
+	// tupla el compilador sabe que ambos existen y un largo desparejo no se puede
+	// ni escribir.
+	function serie(compras: [monto: number, dias: number][]) {
+		return compras.map(([monto, dias], i) =>
 			evento({
 				id: `h${i}`,
 				monto,
-				fecha: new Date(FECHA.getTime() - dias[i]! * 86_400_000),
+				fecha: new Date(FECHA.getTime() - dias * 86_400_000),
 			}),
 		);
 	}
@@ -129,7 +132,10 @@ describe("fraccionamiento — el rastro habilitante", () => {
 		const r = fraccionamiento(
 			ctx({
 				evento: evento({ monto: 4_800_000 }),
-				historial: serie([4_600_000, 4_900_000], [10, 20]),
+				historial: serie([
+					[4_600_000, 10],
+					[4_900_000, 20],
+				]),
 				parametros,
 			}),
 		);
@@ -140,7 +146,7 @@ describe("fraccionamiento — el rastro habilitante", () => {
 		const r = fraccionamiento(
 			ctx({
 				evento: evento({ monto: 4_800_000 }),
-				historial: serie([4_600_000], [10]),
+				historial: serie([[4_600_000, 10]]),
 				parametros,
 			}),
 		);
@@ -151,7 +157,11 @@ describe("fraccionamiento — el rastro habilitante", () => {
 		const r = fraccionamiento(
 			ctx({
 				evento: evento({ monto: 500_000 }),
-				historial: serie([400_000, 450_000, 600_000], [5, 10, 15]),
+				historial: serie([
+					[400_000, 5],
+					[450_000, 10],
+					[600_000, 15],
+				]),
 				parametros,
 			}),
 		);
@@ -162,7 +172,10 @@ describe("fraccionamiento — el rastro habilitante", () => {
 		const r = fraccionamiento(
 			ctx({
 				evento: evento({ monto: 4_800_000 }),
-				historial: serie([4_600_000, 4_900_000], [10, 90]),
+				historial: serie([
+					[4_600_000, 10],
+					[4_900_000, 90],
+				]),
 				parametros,
 			}),
 		);
@@ -170,7 +183,10 @@ describe("fraccionamiento — el rastro habilitante", () => {
 	});
 
 	test("ignora los eventos de otra contraparte", () => {
-		const otros = serie([4_600_000, 4_900_000], [10, 20]).map((e) => ({
+		const otros = serie([
+			[4_600_000, 10],
+			[4_900_000, 20],
+		]).map((e) => ({
 			...e,
 			proveedorRut: "99.999.999-9",
 		}));
@@ -185,7 +201,10 @@ describe("fraccionamiento — el rastro habilitante", () => {
 	});
 
 	test("es agnóstica al tipo de evento: la misma implementación sobre un pago", () => {
-		const pagos = serie([9_000_000, 9_500_000], [3, 8]).map((e) => ({
+		const pagos = serie([
+			[9_000_000, 3],
+			[9_500_000, 8],
+		]).map((e) => ({
 			...e,
 			tipo: "pago" as const,
 		}));
