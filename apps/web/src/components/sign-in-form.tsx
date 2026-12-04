@@ -41,11 +41,7 @@ const PERFILES_DEMO = [
 	},
 ] as const;
 
-export default function SignInForm({
-	onSwitchToSignUp,
-}: {
-	onSwitchToSignUp: () => void;
-}) {
+export default function SignInForm() {
 	const navigate = useNavigate({
 		from: "/",
 	});
@@ -113,7 +109,7 @@ export default function SignInForm({
 	return (
 		<div className="mx-auto mt-12 w-full max-w-md px-6">
 			<div className="mb-6 flex flex-col items-center gap-3 text-center">
-				<Logo className="h-14 w-14 text-primary" />
+				<Logo className="h-16 w-16" />
 				<div>
 					<h1 className="font-semibold text-2xl tracking-tight">Praxi</h1>
 					<p className="text-muted-foreground text-sm">
@@ -221,16 +217,6 @@ export default function SignInForm({
 						</Button>
 					))}
 				</div>
-			</div>
-
-			<div className="mt-4 text-center">
-				<Button
-					variant="link"
-					onClick={onSwitchToSignUp}
-					className="text-indigo-600 hover:text-indigo-800"
-				>
-					Need an account? Sign Up
-				</Button>
 			</div>
 		</div>
 	);

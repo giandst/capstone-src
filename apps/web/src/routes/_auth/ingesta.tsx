@@ -42,13 +42,18 @@ function RouteComponent() {
 	return (
 		<div className="mx-auto max-w-3xl space-y-8 p-6">
 			<header className="space-y-1">
-				<h1 className="font-semibold text-2xl">Ingesta de compras</h1>
+				<h1 className="font-semibold text-2xl tracking-tight">
+					Ingesta de compras
+				</h1>
 				<p className="text-muted-foreground text-sm">
 					Los controles activos evalúan cada operación al cargarla.
 				</p>
 			</header>
 
-			<form onSubmit={handleSubmit} className="space-y-4 rounded-lg border p-4">
+			<form
+				onSubmit={handleSubmit}
+				className="space-y-4 rounded-lg border bg-card p-4 shadow-xs"
+			>
 				<div className="space-y-2">
 					<Label htmlFor="tipo">Tipo de evento</Label>
 					<select
@@ -87,8 +92,10 @@ function RouteComponent() {
 			</form>
 
 			{subir.data && (
-				<section className="space-y-3 rounded-lg border p-4">
-					<h2 className="font-medium">Resultado de la ingesta</h2>
+				<section className="space-y-3 rounded-lg border bg-card p-4 shadow-xs">
+					<h2 className="font-medium text-[0.9375rem]">
+						Resultado de la ingesta
+					</h2>
 					<dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
 						<Dato etiqueta="Filas leídas" valor={subir.data.filasLeidas} />
 						<Dato etiqueta="Aceptadas" valor={subir.data.filasAceptadas} />
@@ -118,9 +125,9 @@ function RouteComponent() {
 			)}
 
 			<section className="space-y-3">
-				<h2 className="font-medium">Lotes anteriores</h2>
+				<h2 className="font-medium text-[0.9375rem]">Lotes anteriores</h2>
 				{lotes.data?.length ? (
-					<ul className="divide-y rounded-lg border text-sm">
+					<ul className="divide-y rounded-lg border bg-card text-sm shadow-xs">
 						{lotes.data.map((lote) => (
 							<li
 								key={lote.id}

@@ -128,7 +128,7 @@ function RouteComponent() {
 	return (
 		<div className="mx-auto max-w-3xl space-y-6 p-6">
 			<header className="space-y-1">
-				<h1 className="font-semibold text-2xl">Nuevo control</h1>
+				<h1 className="font-semibold text-2xl tracking-tight">Nuevo control</h1>
 				<p className="text-muted-foreground text-sm">
 					Define qué observa el control, con qué señales y desde qué puntaje
 					levanta alerta.
@@ -136,8 +136,8 @@ function RouteComponent() {
 			</header>
 
 			<form onSubmit={enviar} className="space-y-6">
-				<section className="space-y-4 rounded-lg border p-4">
-					<h2 className="font-medium">Identidad</h2>
+				<section className="space-y-4 rounded-lg border bg-card p-4 shadow-xs">
+					<h2 className="font-medium text-[0.9375rem]">Identidad</h2>
 					<div className="grid gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label htmlFor="codigo">Código</Label>
@@ -193,9 +193,9 @@ function RouteComponent() {
 					</p>
 				</section>
 
-				<section className="space-y-4 rounded-lg border p-4">
+				<section className="space-y-4 rounded-lg border bg-card p-4 shadow-xs">
 					<div>
-						<h2 className="font-medium">Señales compuestas</h2>
+						<h2 className="font-medium text-[0.9375rem]">Señales compuestas</h2>
 						<p className="text-muted-foreground text-sm">
 							El puntaje se normaliza por el peso total: importa la proporción
 							entre pesos, no su suma.
@@ -217,7 +217,10 @@ function RouteComponent() {
 									/>
 									<div className="flex-1 space-y-1">
 										<div className="flex flex-wrap items-center gap-2">
-											<Label htmlFor={s.codigo} className="font-medium">
+											<Label
+												htmlFor={s.codigo}
+												className="font-medium text-[0.9375rem]"
+											>
 												{s.nombre}
 											</Label>
 											<FamiliaTag familia={s.familia} />
@@ -268,9 +271,9 @@ function RouteComponent() {
 					)}
 				</section>
 
-				<section className="space-y-4 rounded-lg border p-4">
+				<section className="space-y-4 rounded-lg border bg-card p-4 shadow-xs">
 					<div>
-						<h2 className="font-medium">Umbrales</h2>
+						<h2 className="font-medium text-[0.9375rem]">Umbrales</h2>
 						<p className="text-muted-foreground text-sm">
 							Puntos de corte para clasificar cada alerta.
 						</p>
@@ -302,9 +305,9 @@ function RouteComponent() {
 					)}
 				</section>
 
-				<section className="space-y-4 rounded-lg border p-4">
+				<section className="space-y-4 rounded-lg border bg-card p-4 shadow-xs">
 					<div>
-						<h2 className="font-medium">Parámetros</h2>
+						<h2 className="font-medium text-[0.9375rem]">Parámetros</h2>
 						<p className="text-muted-foreground text-sm">
 							Valores que usan las señales de este control.
 						</p>

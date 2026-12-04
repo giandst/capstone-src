@@ -1,45 +1,54 @@
 /**
  * Marca de Praxi.
  *
- * Un escudo con tres bandas: las tres capas del motor —eventos, señales,
- * controles— y a la vez la forma convencional de lo que protege. El punto alto
- * es la alerta que el modelo levanta.
+ * Una P cuya asta es una columna clásica: la institucionalidad que el Modelo de
+ * Prevención del Delito sostiene, no un adorno. El punto naranja en el ojo de la
+ * P es la alerta que el modelo levanta.
  *
- * SVG en línea y no un archivo: escala sin pixelarse, hereda el color del tema y
- * no agrega una petición al cargar.
+ * SVG en línea y no un archivo: escala sin pixelarse y no agrega una petición al
+ * cargar. Los colores son fijos a propósito —es una marca, no un icono de la
+ * interfaz— de modo que no sigue al tema.
  */
+const NAVY = "#1f3864";
+const CREMA = "#f4f1eb";
+const NARANJA = "#c55a11";
+/** El estriado del fuste: sombra sobre la crema, no un corte hasta el fondo. */
+const ESTRIA = "#acb3bd";
+
 export function Logo({ className = "h-7 w-7" }: { className?: string }) {
 	return (
 		<svg
-			viewBox="0 0 32 32"
+			viewBox="0 0 338 338"
 			className={className}
 			role="img"
 			aria-label="Praxi"
-			fill="none"
 		>
 			<title>Praxi</title>
-			{/* El escudo */}
+			<rect width="338" height="338" rx="67" fill={NAVY} />
+			{/* El asa de la P, trazada sobre su eje: el extremo izquierdo queda
+			    debajo de la columna, que se dibuja después. */}
 			<path
-				d="M16 2.5 28 6.2v10.1c0 6.6-4.7 11.6-12 13.2-7.3-1.6-12-6.6-12-13.2V6.2L16 2.5Z"
-				fill="currentColor"
-				opacity="0.1"
+				d="M137 87.5H194a54.25 54.25 0 0 1 0 108.5H137"
+				fill="none"
+				stroke={CREMA}
+				strokeWidth="29"
 			/>
+			<circle cx="200" cy="142" r="18" fill={NARANJA} />
+			<g fill={CREMA}>
+				{/* Capitel */}
+				<rect x="82" y="62" width="71" height="12.5" />
+				<rect x="91" y="74.5" width="54" height="13.5" />
+				{/* Fuste */}
+				<rect x="99" y="88" width="38" height="164" />
+				{/* Basa */}
+				<rect x="91" y="252" width="54" height="13" />
+				<rect x="82" y="265" width="71" height="12.5" />
+			</g>
 			<path
-				d="M16 2.5 28 6.2v10.1c0 6.6-4.7 11.6-12 13.2-7.3-1.6-12-6.6-12-13.2V6.2L16 2.5Z"
-				stroke="currentColor"
-				strokeWidth="1.8"
-				strokeLinejoin="round"
+				d="M110 95v151M120 95v151M129.5 95v151"
+				stroke={ESTRIA}
+				strokeWidth="4.5"
 			/>
-			{/* Las tres capas: eventos, señales, controles */}
-			<path
-				d="M9.5 12.5h13M9.5 16.5h13M9.5 20.5h13"
-				stroke="currentColor"
-				strokeWidth="1.5"
-				strokeLinecap="round"
-				opacity="0.45"
-			/>
-			{/* La alerta que el modelo levanta */}
-			<circle cx="16" cy="16.5" r="2.6" fill="currentColor" />
 		</svg>
 	);
 }
@@ -48,9 +57,7 @@ export function Logo({ className = "h-7 w-7" }: { className?: string }) {
 export function LogoConNombre({ compacto = false }: { compacto?: boolean }) {
 	return (
 		<div className="flex items-center gap-2">
-			<Logo
-				className={compacto ? "h-6 w-6 text-primary" : "h-8 w-8 text-primary"}
-			/>
+			<Logo className={compacto ? "h-6 w-6" : "h-8 w-8"} />
 			<span
 				className={
 					compacto

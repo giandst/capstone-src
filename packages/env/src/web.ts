@@ -9,6 +9,10 @@ export const env = createEnv({
 		// proceso sirve la API y la web. getServerUrl() ya resuelve ambos casos.
 		VITE_SERVER_URL: z.union([z.url(), z.string().regex(/^\//)]),
 	},
-	runtimeEnv: (import.meta as any).env,
+	// El paquete no carga los tipos de cliente de Vite, de modo que import.meta.env
+	// hay que declararlo aquí en lugar de silenciarlo con `any`.
+	runtimeEnv: (
+		import.meta as ImportMeta & { env: Record<string, string | undefined> }
+	).env,
 	emptyStringAsUndefined: true,
 });

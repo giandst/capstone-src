@@ -42,7 +42,9 @@ export default function UserMenu() {
 			<DropdownMenuContent className="bg-card">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel className="font-normal">
-						<div className="font-medium">{session.user.name}</div>
+						<div className="font-medium text-[0.9375rem]">
+							{session.user.name}
+						</div>
 						<div className="text-muted-foreground text-xs">
 							{rol ? ROLES_ETIQUETA[rol] : session.user.email}
 						</div>

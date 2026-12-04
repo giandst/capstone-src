@@ -9,9 +9,12 @@ import { toast } from "sonner";
 import {
 	BandaTag,
 	EstadoTag,
+	etiquetaDelito,
+	etiquetaEstado,
 	FamiliaTag,
 	formatearFecha,
 	formatearMonto,
+	ROLES_ETIQUETA,
 } from "@/components/mpd";
 import { useRol } from "@/lib/rol";
 import { queryClient, trpc } from "@/utils/trpc";
@@ -37,7 +40,7 @@ function RouteComponent() {
 	const revisar = useMutation(
 		trpc.mpd.alertas.revisar.mutationOptions({
 			onSuccess: (data) => {
-				toast.success(`Alerta ${data.estado.replace("_", " ")}`);
+				toast.success(`Alerta ${etiquetaEstado(data.estado)}`);
 				setJustificacion("");
 				queryClient.invalidateQueries();
 			},
@@ -89,15 +92,17 @@ function RouteComponent() {
 
 			<header className="flex flex-wrap items-start justify-between gap-4">
 				<div className="space-y-1">
-					<h1 className="font-semibold text-2xl">{alerta.controlNombre}</h1>
+					<h1 className="font-semibold text-2xl tracking-tight">
+						{alerta.controlNombre}
+					</h1>
 					<p className="text-muted-foreground text-sm">
-						{alerta.delito.replace(/_/g, " ")} · {alerta.controlCodigo} v
+						{etiquetaDelito(alerta.delito)} · {alerta.controlCodigo} v
 						{alerta.controlVersion}
 					</p>
 				</div>
 				<div className="flex items-center gap-3">
 					<div className="text-right">
-						<div className="font-semibold text-3xl tabular-nums">
+						<div className="font-semibold text-3xl tabular-nums tracking-tight">
 							{alerta.score.toFixed(2)}
 						</div>
 						<BandaTag banda={alerta.banda} />
@@ -109,13 +114,13 @@ function RouteComponent() {
 			{/* The explanation is the beat that lands: not that it detected, but why. */}
 			<section className="space-y-3">
 				<div>
-					<h2 className="font-medium">Señales evaluadas</h2>
+					<h2 className="font-medium text-[0.9375rem]">Señales evaluadas</h2>
 					<p className="text-muted-foreground text-sm">
 						Desglose registrado al momento de la evaluación.
 					</p>
 				</div>
 
-				<div className="overflow-x-auto rounded-lg border">
+				<div className="overflow-x-auto rounded-lg border bg-card shadow-xs">
 					<table className="w-full text-sm">
 						<thead className="border-b bg-muted/40 text-left">
 							<tr>
@@ -134,7 +139,7 @@ function RouteComponent() {
 									<td className="p-3">
 										<div className="flex items-center gap-2">
 											<span aria-hidden>{c.disparo ? "●" : "○"}</span>
-											<span className="font-medium">
+											<span className="font-medium text-[0.9375rem]">
 												{c.senalNombre ?? c.senalCodigo}
 											</span>
 											<FamiliaTag familia={c.senalFamilia} />
@@ -171,9 +176,9 @@ function RouteComponent() {
 
 			<div className="grid gap-6 lg:grid-cols-2">
 				<section className="space-y-3">
-					<h2 className="font-medium">La compra</h2>
+					<h2 className="font-medium text-[0.9375rem]">La compra</h2>
 					{evento ? (
-						<dl className="space-y-2 rounded-lg border p-4 text-sm">
+						<dl className="space-y-2 rounded-lg border bg-card p-4 text-sm shadow-xs">
 							<Fila etiqueta="Monto" valor={formatearMonto(evento.monto)} />
 							<Fila etiqueta="Fecha" valor={formatearFecha(evento.fecha)} />
 							<Fila
@@ -235,16 +240,16 @@ function RouteComponent() {
 
 				{/* Same declarative definition the engine executed, rendered for a human. */}
 				<section className="space-y-3">
-					<h2 className="font-medium">Control aplicado</h2>
+					<h2 className="font-medium text-[0.9375rem]">Control aplicado</h2>
 					{ficha.data ? (
-						<div className="space-y-3 rounded-lg border p-4 text-sm">
+						<div className="space-y-3 rounded-lg border bg-card p-4 text-sm shadow-xs">
 							<p className="text-muted-foreground">
 								{ficha.data.control.descripcion}
 							</p>
 							<dl className="space-y-2">
 								<Fila
 									etiqueta="Delito"
-									valor={ficha.data.control.delito.replace(/_/g, " ")}
+									valor={etiquetaDelito(ficha.data.control.delito)}
 								/>
 								<Fila
 									etiqueta="Evento observado"
@@ -307,7 +312,7 @@ function RouteComponent() {
 			{/* Flujo del encargado. A human always decides. */}
 			<section className="space-y-4">
 				<div>
-					<h2 className="font-medium">Resolución</h2>
+					<h2 className="font-medium text-[0.9375rem]">Resolución</h2>
 					<p className="text-muted-foreground text-sm">
 						Descartar, escalar y cerrar requieren justificación escrita.
 					</p>
@@ -322,7 +327,7 @@ function RouteComponent() {
 				)}
 
 				{!cerrada && canDecide && (
-					<div className="space-y-4 rounded-lg border p-4">
+					<div className="space-y-4 rounded-lg border bg-card p-4 shadow-xs">
 						{alerta.estado === "abierta" && (
 							<Button
 								size="sm"
@@ -426,12 +431,21 @@ function RouteComponent() {
 						<p className="font-medium text-sm">Casos abiertos</p>
 						<ul className="space-y-2 text-sm">
 							{casos.map((c) => (
-								<li key={c.id} className="rounded-lg border p-3">
+								<li
+									key={c.id}
+									className="rounded-lg border bg-card p-3 shadow-xs"
+								>
 									<div className="text-muted-foreground text-xs">
-										{c.delito.replace(/_/g, " ")} ·{" "}
+										{etiquetaDelito(c.delito)} ·{" "}
 										{new Date(c.createdAt).toLocaleString("es-CL")}
 									</div>
 									<div>{c.resumen}</div>
+									<div className="mt-1 text-muted-foreground text-xs">
+										abierto por {c.abiertoPorNombre ?? "actor no identificado"}
+										{c.abiertoPorRol
+											? ` · ${ROLES_ETIQUETA[c.abiertoPorRol]}`
+											: ""}
+									</div>
 								</li>
 							))}
 						</ul>
@@ -447,12 +461,23 @@ function RouteComponent() {
 					) : (
 						<ol className="space-y-2 text-sm">
 							{revisiones.map((r) => (
-								<li key={r.id} className="rounded-lg border p-3">
+								<li
+									key={r.id}
+									className="rounded-lg border bg-card p-3 shadow-xs"
+								>
 									<div className="flex flex-wrap items-center justify-between gap-2">
-										<span className="font-medium">{r.accion}</span>
+										<span className="font-medium text-[0.9375rem]">
+											{r.accion}
+										</span>
 										<span className="text-muted-foreground text-xs">
 											{new Date(r.createdAt).toLocaleString("es-CL")}
 										</span>
+									</div>
+									{/* La accion sin su autor no es evidencia: la pregunta que el rastro
+									    contesta es quien reviso esto y con que rol. */}
+									<div className="mt-0.5 text-muted-foreground text-xs">
+										{r.actorNombre ?? "actor no identificado"}
+										{r.actorRol ? ` · ${ROLES_ETIQUETA[r.actorRol]}` : ""}
 									</div>
 									{r.justificacion && <p className="mt-1">{r.justificacion}</p>}
 								</li>

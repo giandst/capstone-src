@@ -3,17 +3,24 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-import { BandaTag, EstadoTag, FamiliaTag } from "@/components/mpd";
-import { exigirRol } from "@/lib/guarda";
+import {
+	BandaTag,
+	EstadoTag,
+	etiquetaDelito,
+	FamiliaTag,
+} from "@/components/mpd";
+import { useRol } from "@/lib/rol";
 import { queryClient, trpc } from "@/utils/trpc";
 
+// La ficha es lo que lee quien audita (CAP-6), de modo que no lleva guarda de
+// rol. Reevaluar sí escribe, y eso se oculta abajo.
 export const Route = createFileRoute("/_auth/controles/$codigo")({
 	component: RouteComponent,
-	beforeLoad: () => exigirRol("encargado"),
 });
 
 function RouteComponent() {
 	const { codigo } = Route.useParams();
+	const { isEncargado } = useRol();
 	const ficha = useQuery(trpc.mpd.controles.ficha.queryOptions({ codigo }));
 
 	const reevaluar = useMutation(
@@ -50,17 +57,19 @@ function RouteComponent() {
 			</Link>
 
 			<header className="space-y-1">
-				<h1 className="font-semibold text-2xl">{control.nombre}</h1>
+				<h1 className="font-semibold text-2xl tracking-tight">
+					{control.nombre}
+				</h1>
 				<p className="text-muted-foreground text-sm">
-					{control.codigo} v{control.version} ·{" "}
-					{control.delito.replace(/_/g, " ")} · evento {control.tipoEvento}
+					{control.codigo} v{control.version} · {etiquetaDelito(control.delito)}{" "}
+					· evento {control.tipoEvento}
 				</p>
 			</header>
 
 			{/* The ficha is not a separate document: it is this definition, rendered for a human.
 			    A second representation of a control anywhere would be a defect. */}
-			<section className="space-y-4 rounded-lg border p-4">
-				<h2 className="font-medium">Definición</h2>
+			<section className="space-y-4 rounded-lg border bg-card p-4 shadow-xs">
+				<h2 className="font-medium text-[0.9375rem]">Definición</h2>
 
 				{control.descripcion && (
 					<p className="text-sm">{control.descripcion}</p>
@@ -135,36 +144,39 @@ function RouteComponent() {
 				)}
 			</section>
 
-			<section className="space-y-3 rounded-lg border p-4">
-				<div className="flex flex-wrap items-start justify-between gap-3">
-					<div>
-						<h2 className="font-medium">Reevaluar</h2>
-						<p className="text-muted-foreground text-sm">
-							Aplica este control a las operaciones ya cargadas. No modifica
-							alertas anteriores.
-						</p>
+			{isEncargado && (
+				<section className="space-y-3 rounded-lg border bg-card p-4 shadow-xs">
+					<div className="flex flex-wrap items-start justify-between gap-3">
+						<div>
+							<h2 className="font-medium text-[0.9375rem]">Reevaluar</h2>
+							<p className="text-muted-foreground text-sm">
+								Aplica este control a las operaciones ya cargadas. No modifica
+								alertas anteriores.
+							</p>
+						</div>
+						<Button
+							size="sm"
+							disabled={reevaluar.isPending}
+							onClick={() => reevaluar.mutate({ controlId: control.id })}
+						>
+							{reevaluar.isPending ? "Evaluando…" : "Reevaluar"}
+						</Button>
 					</div>
-					<Button
-						size="sm"
-						disabled={reevaluar.isPending}
-						onClick={() => reevaluar.mutate({ controlId: control.id })}
-					>
-						{reevaluar.isPending ? "Evaluando…" : "Reevaluar"}
-					</Button>
-				</div>
-			</section>
+				</section>
+			)}
 
 			<section className="space-y-3">
-				<h2 className="font-medium">
+				<h2 className="font-medium text-[0.9375rem]">
 					Alertas emitidas por este control ({alertasEmitidas.length})
 				</h2>
 				{alertasEmitidas.length === 0 ? (
 					<p className="text-muted-foreground text-sm">
-						Este control aún no ha levantado alertas. Usa Reevaluar para
-						correrlo sobre las compras ya ingeridas.
+						{isEncargado
+							? "Este control aún no ha levantado alertas. Usa Reevaluar para correrlo sobre las compras ya ingeridas."
+							: "Este control aún no ha levantado alertas."}
 					</p>
 				) : (
-					<ul className="divide-y rounded-lg border">
+					<ul className="divide-y rounded-lg border bg-card shadow-xs">
 						{alertasEmitidas.map((a) => (
 							<li
 								key={a.id}

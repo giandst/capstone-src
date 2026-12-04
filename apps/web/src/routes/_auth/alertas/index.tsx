@@ -3,7 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { BandaTag, ESTADOS, EstadoTag, formatearMonto } from "@/components/mpd";
+import {
+	BandaTag,
+	ESTADOS,
+	EstadoTag,
+	etiquetaEstado,
+	formatearMonto,
+} from "@/components/mpd";
 import { useRol } from "@/lib/rol";
 import { trpc } from "@/utils/trpc";
 
@@ -50,7 +56,9 @@ function RouteComponent() {
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
 			<header className="space-y-1">
-				<h1 className="font-semibold text-2xl">Cola de alertas</h1>
+				<h1 className="font-semibold text-2xl tracking-tight">
+					Cola de alertas
+				</h1>
 				<p className="text-muted-foreground text-sm">
 					{todas.length} en total · {pendientes} sin resolver
 				</p>
@@ -75,7 +83,7 @@ function RouteComponent() {
 						key={e}
 						activo={filtro === e}
 						onClick={() => setFiltro(e)}
-						etiqueta={e.replace("_", " ")}
+						etiqueta={etiquetaEstado(e)}
 						cantidad={conteos[e]}
 					/>
 				))}
@@ -116,22 +124,25 @@ function RouteComponent() {
 			)}
 
 			{visibles.length > 0 && (
-				<div className="overflow-x-auto rounded-lg border">
+				<div className="overflow-x-auto rounded-lg border bg-card shadow-xs">
 					<table className="w-full text-sm">
-						<thead className="border-b bg-muted/40 text-left">
-							<tr>
-								<th className="p-3 font-medium">Puntaje</th>
-								<th className="p-3 font-medium">Contraparte</th>
-								<th className="p-3 font-medium">Operación</th>
+						{/* Los anchos se reparten a mano: por defecto la contraparte quedaba
+						    apretada en dos líneas mientras sobraba ancho a la derecha. Las
+						    columnas cortas no se parten; la razón social se queda con el resto. */}
+						<thead className="border-b bg-muted/50 text-left">
+							<tr className="text-muted-foreground text-xs uppercase tracking-wide">
+								<th className="whitespace-nowrap p-3 font-medium">Puntaje</th>
+								<th className="min-w-64 p-3 font-medium">Contraparte</th>
+								<th className="whitespace-nowrap p-3 font-medium">Operación</th>
 								<th className="p-3 font-medium">Control</th>
-								<th className="p-3 font-medium">Estado</th>
+								<th className="whitespace-nowrap p-3 font-medium">Estado</th>
 								<th className="p-3" />
 							</tr>
 						</thead>
 						<tbody className="divide-y">
 							{visibles.map((a) => (
 								<tr key={a.id} className="hover:bg-muted/30">
-									<td className="p-3">
+									<td className="whitespace-nowrap p-3 align-top">
 										<div className="flex items-center gap-2">
 											<span className="font-medium tabular-nums">
 												{a.score.toFixed(2)}
@@ -139,13 +150,13 @@ function RouteComponent() {
 											<BandaTag banda={a.banda} />
 										</div>
 									</td>
-									<td className="p-3">
+									<td className="p-3 align-top">
 										<div>{a.proveedorRazonSocial ?? "—"}</div>
 										<div className="text-muted-foreground text-xs">
 											{a.proveedorRut}
 										</div>
 									</td>
-									<td className="p-3">
+									<td className="whitespace-nowrap p-3 align-top">
 										<div className="tabular-nums">
 											{formatearMonto(a.eventoMonto)}
 										</div>
@@ -153,16 +164,16 @@ function RouteComponent() {
 											{new Date(a.eventoFecha).toLocaleDateString("es-CL")}
 										</div>
 									</td>
-									<td className="p-3">
+									<td className="p-3 align-top">
 										<div>{a.controlNombre}</div>
 										<div className="text-muted-foreground text-xs">
 											{a.controlCodigo}
 										</div>
 									</td>
-									<td className="p-3">
+									<td className="whitespace-nowrap p-3 align-top">
 										<EstadoTag estado={a.estado} />
 									</td>
-									<td className="p-3 text-right">
+									<td className="whitespace-nowrap p-3 text-right align-top">
 										<Link
 											to="/alertas/$id"
 											params={{ id: a.id }}

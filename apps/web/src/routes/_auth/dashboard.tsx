@@ -4,8 +4,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import {
 	BandaTag,
+	COLOR_ESTADO,
 	ESTADOS,
 	EstadoTag,
+	etiquetaEstado,
 	formatearMonto,
 	ROLES_ETIQUETA,
 } from "@/components/mpd";
@@ -41,7 +43,7 @@ function RouteComponent() {
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
 			<header className="space-y-1">
-				<h1 className="font-semibold text-2xl">Panel</h1>
+				<h1 className="font-semibold text-2xl tracking-tight">Panel</h1>
 				<p className="text-muted-foreground text-sm">
 					{session.data?.user.name}
 					{rol ? ` · ${ROLES_ETIQUETA[rol] ?? rol}` : ""}
@@ -52,7 +54,11 @@ function RouteComponent() {
 				<Tarjeta
 					etiqueta="Sin resolver"
 					valor={pendientes}
-					detalle={`${abiertas.length} abiertas · ${enRevision.length} en revisión · ${escaladas.length} escaladas`}
+					detalle={[
+						plural(abiertas.length, "abierta", "abiertas"),
+						`${enRevision.length} en revisión`,
+						plural(escaladas.length, "escalada", "escaladas"),
+					].join(" · ")}
 					alerta={pendientes > 0}
 				/>
 				<Tarjeta
@@ -61,6 +67,7 @@ function RouteComponent() {
 					detalle="de todas las alertas emitidas"
 				/>
 				<Tarjeta
+					a="/casos"
 					etiqueta="Casos abiertos"
 					valor={casos.data?.length ?? 0}
 					detalle="escalados desde una alerta"
@@ -72,9 +79,13 @@ function RouteComponent() {
 				/>
 			</section>
 
-			<section className="grid gap-4 sm:grid-cols-2">
-				<div className="space-y-4 rounded-lg border p-4">
-					<h2 className="font-medium">Distribución de las alertas</h2>
+			{/* items-start: sin esto la tarjeta corta se estira a la altura de la
+			    larga y queda un bloque de blanco muerto debajo de su contenido. */}
+			<section className="grid items-start gap-4 sm:grid-cols-2">
+				<div className="space-y-4 rounded-lg border bg-card p-4 shadow-xs">
+					<h2 className="font-medium text-[0.9375rem]">
+						Distribución de las alertas
+					</h2>
 
 					<div className="space-y-2">
 						<p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
@@ -104,20 +115,12 @@ function RouteComponent() {
 						{ESTADOS.map((e) => (
 							<Barra
 								key={e}
-								etiqueta={e.replace("_", " ")}
+								etiqueta={etiquetaEstado(e)}
 								cantidad={filas.filter((a) => a.estado === e).length}
 								total={filas.length}
-								color={
-									e === "abierta"
-										? "bg-blue-500"
-										: e === "en_revision"
-											? "bg-violet-500"
-											: e === "escalada"
-												? "bg-orange-500"
-												: e === "cerrada"
-													? "bg-emerald-500"
-													: "bg-slate-400"
-								}
+								// La misma fuente que las píldoras: si divergen, el panel y la
+								// cola dicen cosas distintas del mismo estado.
+								color={COLOR_ESTADO[e].barra}
 							/>
 						))}
 					</div>
@@ -135,7 +138,7 @@ function RouteComponent() {
 					</dl>
 				</div>
 
-				<div className="space-y-3 rounded-lg border p-4">
+				<div className="space-y-3 rounded-lg border bg-card p-4 shadow-xs">
 					{escaladas.length > 0 && (
 						<div className="space-y-2 rounded-md bg-orange-500/10 p-3">
 							<div className="flex items-center justify-between gap-2">
@@ -168,7 +171,9 @@ function RouteComponent() {
 						</div>
 					)}
 
-					<h2 className="font-medium">Prioridad de revisión</h2>
+					<h2 className="font-medium text-[0.9375rem]">
+						Prioridad de revisión
+					</h2>
 					{abiertas.length === 0 && enRevision.length === 0 ? (
 						<p className="text-muted-foreground text-sm">
 							Sin alertas pendientes. Carga un archivo de compras para
@@ -214,29 +219,54 @@ function RouteComponent() {
 	);
 }
 
+/** Concordancia de número: «1 escaladas» se lee como un error del producto. */
+function plural(n: number, singular: string, plural_: string) {
+	return `${n} ${n === 1 ? singular : plural_}`;
+}
+
 function Tarjeta({
 	etiqueta,
 	valor,
 	detalle,
 	alerta,
+	a,
 }: {
 	etiqueta: string;
 	valor: number;
 	detalle: string;
 	alerta?: boolean;
+	/** Destino, cuando la cifra tiene una pantalla detrás. */
+	a?: "/casos";
 }) {
-	return (
-		<div className="rounded-lg border p-4">
+	const contenido = (
+		<>
 			<div className="text-muted-foreground text-xs">{etiqueta}</div>
 			<div
-				className={`font-semibold text-3xl tabular-nums ${
+				className={`font-semibold text-3xl tabular-nums tracking-tight ${
 					alerta ? "text-amber-700 dark:text-amber-400" : ""
 				}`}
 			>
 				{valor}
 			</div>
 			<div className="text-muted-foreground text-xs">{detalle}</div>
-		</div>
+		</>
+	);
+
+	// Una cifra que tiene pantalla detrás se abre desde la cifra. Dejarla muerta
+	// obliga a buscar en el nav lo que ya se está mirando.
+	if (a) {
+		return (
+			<Link
+				to={a}
+				className="rounded-lg border bg-card p-4 shadow-xs transition-colors hover:border-foreground/30 hover:bg-muted/40"
+			>
+				{contenido}
+			</Link>
+		);
+	}
+
+	return (
+		<div className="rounded-lg border bg-card p-4 shadow-xs">{contenido}</div>
 	);
 }
 

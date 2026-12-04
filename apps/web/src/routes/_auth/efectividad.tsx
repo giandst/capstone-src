@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { BandaTag, EstadoTag } from "@/components/mpd";
+import { BandaTag, EstadoTag, etiquetaDelito } from "@/components/mpd";
 import { trpc } from "@/utils/trpc";
 
 export const Route = createFileRoute("/_auth/efectividad")({
@@ -34,7 +34,9 @@ function RouteComponent() {
 	return (
 		<div className="mx-auto max-w-5xl space-y-6 p-6">
 			<header className="space-y-1">
-				<h1 className="font-semibold text-2xl">Efectividad del modelo</h1>
+				<h1 className="font-semibold text-2xl tracking-tight">
+					Efectividad del modelo
+				</h1>
 				<p className="text-muted-foreground text-sm">
 					Seguimiento de la operación del modelo: qué se resolvió, en cuánto
 					tiempo y con qué criterio.
@@ -107,7 +109,7 @@ function RouteComponent() {
 				{alertasEnvejecidas.length === 0 ? (
 					<Vacio>No hay alertas pendientes.</Vacio>
 				) : (
-					<ul className="divide-y rounded-lg border">
+					<ul className="divide-y rounded-lg border bg-card shadow-xs">
 						{alertasEnvejecidas.map((a) => (
 							<li
 								key={a.id}
@@ -155,7 +157,7 @@ function RouteComponent() {
 									</div>
 								</td>
 								<td className="p-3 text-muted-foreground text-xs">
-									{c.delito.replace(/_/g, " ")}
+									{etiquetaDelito(c.delito)}
 								</td>
 								<td className="p-3 tabular-nums">{c.alertasEmitidas}</td>
 								<td className="p-3 font-medium tabular-nums">
@@ -201,10 +203,12 @@ function RouteComponent() {
 							{justificacionesRepetidas.map((j) => (
 								<li
 									key={`${j.actorId}-${j.texto}`}
-									className="rounded-lg border p-3"
+									className="rounded-lg border bg-card p-3 shadow-xs"
 								>
 									<div className="flex justify-between gap-2">
-										<span className="font-medium">{j.nombre}</span>
+										<span className="font-medium text-[0.9375rem]">
+											{j.nombre}
+										</span>
 										<span className="text-amber-700 text-xs dark:text-amber-400">
 											{j.veces} veces
 										</span>
@@ -232,10 +236,10 @@ function Tarjeta({
 	alerta?: boolean;
 }) {
 	return (
-		<div className="rounded-lg border p-4">
+		<div className="rounded-lg border bg-card p-4 shadow-xs">
 			<div className="text-muted-foreground text-xs">{etiqueta}</div>
 			<div
-				className={`font-semibold text-3xl tabular-nums ${
+				className={`font-semibold text-3xl tabular-nums tracking-tight ${
 					alerta ? "text-amber-700 dark:text-amber-400" : ""
 				}`}
 			>
@@ -257,7 +261,7 @@ function Seccion({
 	return (
 		<section className="space-y-3">
 			<div>
-				<h2 className="font-medium">{titulo}</h2>
+				<h2 className="font-medium text-[0.9375rem]">{titulo}</h2>
 				<p className="text-muted-foreground text-sm">{nota}</p>
 			</div>
 			{children}
@@ -273,7 +277,7 @@ function Tabla({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="overflow-x-auto rounded-lg border">
+		<div className="overflow-x-auto rounded-lg border bg-card shadow-xs">
 			<table className="w-full text-sm">
 				<thead className="border-b bg-muted/40 text-left">
 					<tr>
