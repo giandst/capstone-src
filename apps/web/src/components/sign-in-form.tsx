@@ -61,7 +61,11 @@ export default function SignInForm() {
 				},
 				{
 					onSuccess: () => {
-						queryClient.clear();
+						// La sesión cambió: todo lo cacheado pertenece al usuario anterior,
+						// incluido su rol. resetQueries y no clear, porque clear desprende los
+						// observadores ya montados: el encabezado se queda con la consulta que
+						// borró y no vuelve a pedir el rol hasta que se recarga la página.
+						queryClient.resetQueries();
 						navigate({
 							to: "/alertas",
 						});
@@ -89,9 +93,9 @@ export default function SignInForm() {
 			{ email: perfil.correo, password: "demo1234" },
 			{
 				onSuccess: () => {
-					// La sesión cambió: todo lo cacheado pertenece al usuario anterior,
-					// incluido su rol. Sin esto la interfaz muestra el rol equivocado.
-					queryClient.clear();
+					// Igual que arriba: resetQueries conserva los observadores montados.
+					// Con clear, el encabezado entraba sin navegación hasta recargar.
+					queryClient.resetQueries();
 					navigate({ to: perfil.destino });
 				},
 				onError: (error) => {

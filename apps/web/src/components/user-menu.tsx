@@ -58,7 +58,9 @@ export default function UserMenu() {
 									onSuccess: () => {
 										// Lo cacheado es de la sesión que termina: su rol, su cola
 										// y sus cifras. Dejarlo sería mostrárselo al siguiente.
-										queryClient.clear();
+										// remove y no reset: reset revalida, y las consultas de
+										// esta pantalla responderían 401 con la sesión ya cerrada.
+										queryClient.removeQueries();
 										navigate({ to: "/login" });
 									},
 								},
