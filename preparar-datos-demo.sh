@@ -25,7 +25,7 @@ cd "$PAQUETE"
 WEB_DIR=./web DATABASE_URL="file:./datos/mpd.db" \
   BETTER_AUTH_URL="$BASE" CORS_ORIGIN="$BASE" \
   BETTER_AUTH_SECRET="demo-mpd-apt122-grupo7-secreto-local-32c" \
-  PORT="$PUERTO" ./plataforma-mpd >/dev/null 2>&1 &
+  PORT="$PUERTO" ./praxi >/dev/null 2>&1 &
 SERVIDOR=$!
 trap 'kill $SERVIDOR 2>/dev/null || true; rm -f "$COOKIES"' EXIT
 
@@ -92,24 +92,24 @@ revisar() {
 # [0] the highest score stays ABIERTA: that is the one walked through live.
 
 # [1] escalada, with a caso opened
-api -X POST "$BASE/trpc/mpd.casos.crear" -d "{\"alertaId\":\"${IDS[1]}\",\"resumen\":\"Tres adjudicaciones consecutivas sin competencia a un proveedor constituido dias antes y vinculado por apellido al solicitante. Se deriva al comite de etica.\"}" >/dev/null
-revisar "${IDS[1]}" "escalar" ",\"justificacion\":\"Los indicios concurrentes ameritan investigacion formal. Se abre caso y se deriva al comite de etica.\""
+api -X POST "$BASE/trpc/mpd.casos.crear" -d "{\"alertaId\":\"${IDS[1]}\",\"resumen\":\"Tres adjudicaciones consecutivas sin competencia a un proveedor constituido días antes y vinculado por apellido al solicitante. Se deriva al comité de ética.\"}" >/dev/null
+revisar "${IDS[1]}" "escalar" ",\"justificacion\":\"Los indicios concurrentes ameritan investigación formal. Se abre caso y se deriva al comité de ética.\""
 
 # [2] cerrada with justificación
 revisar "${IDS[2]}" "revisar" ""
-revisar "${IDS[2]}" "cerrar" ",\"justificacion\":\"Revisada con el area de abastecimiento. La adjudicacion directa estaba autorizada por convenio marco vigente y el vinculo de apellido es homonimia sin relacion. Se cierra sin merito.\""
+revisar "${IDS[2]}" "cerrar" ",\"justificacion\":\"Revisada con el área de abastecimiento. La adjudicación directa estaba autorizada por convenio marco vigente y el vínculo de apellido es homonimia sin relación. Se cierra sin mérito.\""
 
 # [3] en revisión
 revisar "${IDS[3]}" "revisar" ""
 
 # [4] descartada with justificación
-revisar "${IDS[4]}" "descartar" ",\"justificacion\":\"Proveedor unico certificado en el pais para el servicio. La ausencia de competencia es estructural del mercado y no una preferencia del solicitante.\""
+revisar "${IDS[4]}" "descartar" ",\"justificacion\":\"Proveedor único certificado en el país para el servicio. La ausencia de competencia es estructural del mercado y no una preferencia del solicitante.\""
 
-# Un cierre con la MISMA justificacion que otro, para que el meta-control sobre
+# Un cierre con la MISMA justificación que otro, para que el meta-control sobre
 # los cierres tenga algo que mostrar: una frase repetida es la firma de un
-# tramite y no de una revision. Es narrativa plantada, igual que el
+# trámite y no de una revisión. Es narrativa plantada, igual que el
 # fraccionamiento del CSV, y se declara como tal.
-BOILERPLATE="Revisado sin merito. Operacion habitual del giro."
+BOILERPLATE="Revisado sin mérito. Operación habitual del giro."
 PAGOS=$(api "$BASE/trpc/mpd.alertas.listar" | python3 -c "
 import json,sys
 rows = json.load(sys.stdin)['result']['data']

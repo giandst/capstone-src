@@ -13,7 +13,7 @@ SALIDA="dist-portable"
 # The port is baked into the web app, because the API URL is resolved at build
 # time. For a different port: PUERTO=4000 ./empaquetar.sh
 PUERTO_APP="${PUERTO:-3000}"
-echo "══ Empaquetando la Plataforma MPD (puerto ${PUERTO_APP}) ══"
+echo "══ Empaquetando Praxi (puerto ${PUERTO_APP}) ══"
 
 rm -rf "$SALIDA"
 mkdir -p "$SALIDA/web" "$SALIDA/datos"
@@ -30,7 +30,7 @@ echo "[2/5] Compilando el servidor a un ejecutable..."
 bun build --compile --minify \
   --external @libsql/client \
   ./apps/server/src/index.ts \
-  --outfile "$SALIDA/plataforma-mpd"
+  --outfile "$SALIDA/praxi"
 
 # 3. The seeded database: the señal catalog and the initial control.
 echo "[3/5] Preparando la base de datos..."
@@ -39,7 +39,22 @@ rm -f "$DB_ABS"
 # drizzle-kit runs from packages/db, which is where drizzle-orm resolves.
 ( cd packages/db && bunx drizzle-kit push --dialect sqlite \
     --schema ./src/schema --url "file:$DB_ABS" --force >/dev/null 2>&1 )
-set -a; . apps/server/.env; set +a
+# The seed imports the server env, which validates. apps/server/.env is
+# gitignored, so on a fresh clone it does not exist and this step used to abort:
+# the packaging has to work for someone who only cloned the repository. The
+# values below are the same ones the launcher bakes in, and they are for the
+# local demo only.
+set -a
+if [ -f apps/server/.env ]; then
+  . apps/server/.env
+else
+  echo "  sin apps/server/.env: se usan los valores de demostración"
+  DATABASE_URL="file:$DB_ABS"
+  BETTER_AUTH_URL="http://localhost:${PUERTO_APP}"
+  CORS_ORIGIN="http://localhost:${PUERTO_APP}"
+  BETTER_AUTH_SECRET="demo-mpd-apt122-grupo7-secreto-local-32c"
+fi
+set +a
 DATABASE_URL="file:$DB_ABS" bun run packages/db/src/seed/mpd.ts >/dev/null
 
 # 4. The demo CSV and the launcher.
@@ -48,7 +63,7 @@ cp datasets/demo/compras-demo-v1.csv datasets/demo/pagos-demo-v1.csv "$SALIDA/da
 
 cat > "$SALIDA/INICIAR.sh" <<'LANZADOR'
 #!/usr/bin/env bash
-# Starts the Plataforma MPD. Nothing to install.
+# Starts Praxi. Nothing to install.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -91,7 +106,7 @@ export BETTER_AUTH_SECRET="demo-mpd-apt122-grupo7-secreto-local-32c"
 export NODE_ENV="production"
 export PORT="$PUERTO"
 
-./plataforma-mpd &
+./praxi &
 SERVIDOR=$!
 trap 'kill $SERVIDOR 2>/dev/null || true' EXIT
 
@@ -163,7 +178,7 @@ LOS TRES ROLES (contraseña demo1234 en los tres)
   Si el puerto 3000 está ocupado:  PUERTO=4000 ./INICIAR.sh
 
 QUÉ CONTIENE
-  plataforma-mpd   ejecutable único: API e interfaz en un proceso
+  praxi            ejecutable único: API e interfaz en un proceso
   web/             interfaz ya construida
   datos/mpd.db     base de datos con el catálogo de señales sembrado
   datos/compras-demo-v1.csv   compras, para el control de corrupción
